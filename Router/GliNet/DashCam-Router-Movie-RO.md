@@ -9,7 +9,7 @@ This script downloads new "RO" (protected/locked) DashCam video files from the D
 3. Checks the PID file: if another instance of this exact script is already running, it exits; if the PID file is stale (process gone or belongs to a different command), it removes the stale file and continues.
 4. Writes its own PID to the lock file and ensures the download directory exists.
 5. Checks with `nmap` whether port 21 (FTP) is open on the target, as an informational check, then proceeds to download either way. `nmap` must be installed (it is in `System/Install.sh`); if it is missing, the check reports the port as not open and the download still runs.
-6. Fetches the HTML directory listing via `wget`, extracts `.MP4` filenames matching the DashCam naming pattern with `grep`/`sed`, and downloads any file not already present locally. The pattern accepts `_R`, `_I` and `_F` files when port 21 is open, but only `_R` and `_F` in the port-21-closed fallback branch, so `_I` files are skipped there.
+6. Fetches the HTML directory listing via `wget`, extracts `.MP4` filenames matching the DashCam naming pattern with `grep`/`sed`, and downloads any file not already present locally. Each file is first downloaded into a temporary folder outside `DCIM` (`/mnt/sda1/.dashcam-part/Movie-RO`) and only moved into the download directory once `wget` has succeeded; leftovers from an interrupted run are removed at the next start. Up to v1.0 files were downloaded straight into the download directory, so a transfer cut off when the camera lost power left a truncated file that every later run skipped as "already present" and that was uploaded to the NAS. The pattern accepts `_R`, `_I` and `_F` files when port 21 is open, but only `_R` and `_F` in the port-21-closed fallback branch, so `_I` files are skipped there.
 7. Exits 0 on completion; the `EXIT` trap logs the final status and removes the PID file.
 
 ## Usage
@@ -18,8 +18,8 @@ Intended to run periodically (e.g. via cron) on the GL.iNet router to pull prote
 
 ```shell
 #!/bin/bash
-# Version:      1.0
-# Date:         2026-10-10
+# Version:      1.1
+# Date:         2026-11-13
 # Test Run:
 # Developper:   Nenad(a)dragic(.)com
 
@@ -152,6 +152,41 @@ if [ $? -ne 0 ]; then
     exit 1 # EXIT trap vil håndtere cleanup af PID-fil
 fi
 
+# Midlertidig mappe til igangværende downloads. Ligger på samme SD-kort som $download_dir
+# (så mv er en ren omdøbning), men UDEN FOR DCIM, så halve filer aldrig sendes til NAS'en.
+part_dir="/mnt/sda1/.dashcam-part/Movie-RO"
+mkdir -p "$part_dir"
+if [ $? -ne 0 ]; then
+    echo "Fejl: Kunne ikke oprette den midlertidige mappe '$part_dir'. Afslutter."
+    exit 1
+fi
+# Rester fra en kørsel, der blev afbrudt midt i en fil (kameraet/routeren slukkede)
+rm -f "$part_dir"/*
+
+# Henter de filer på listen ($1, én pr. linje), som ikke allerede findes i $download_dir.
+# Hver fil hentes til $part_dir og flyttes først til $download_dir, når wget er lykkedes.
+# Tidligere blev der hentet direkte til $download_dir: blev wget afbrudt, lå der en halv fil,
+# som næste kørsel sprang over ("findes allerede"), og som blev sendt videre til NAS'en.
+download_files() {
+    local list=$1 name
+    local IFS=$'\n'
+    for name in $list; do
+        name=$(echo "$name" | tr -d '\r')   # fjern evt. carriage return
+        [[ -z "$name" ]] && continue
+        [ -e "$download_dir/$name" ] && continue   # allerede hentet helt
+        echo "Downloader: $name ..."
+        rm -f "$part_dir/$name"
+        if wget -nv -P "$part_dir" "${html_url}/${name}" && [ -s "$part_dir/$name" ] \
+           && mv "$part_dir/$name" "$download_dir/$name"; then
+            :
+        else
+            echo "Advarsel: Kunne ikke downloade $name fra ${html_url}/${name} - prøves igen ved næste kørsel"
+            rm -f "$part_dir/$name"
+        fi
+    done
+    echo "Download-loop afsluttet."
+}
+
 # Tjek om port 21 er åben
 # Bemærk: nmap skal være installeret på systemet (se System/Install.sh).
 echo "Kontrollerer om port 21 (FTP) er åben på $target_ip..."
@@ -174,29 +209,7 @@ echo "Kontrollerer om port 21 (FTP) er åben på $target_ip..."
             echo "---"
             echo "Starter download til: $download_dir"
 
-            SAVEIFS=$IFS
-            IFS=$'\n'
-            for mp4_file in $mp4_files; do
-                mp4_file_clean=$(echo "$mp4_file" | tr -d '\r')
-                if [[ -z "$mp4_file_clean" ]]; then
-                    continue
-                fi
-
-                local_file_path="$download_dir/$mp4_file_clean"
-                remote_file_url="${html_url}/${mp4_file_clean}"
-
-                if [ ! -e "$local_file_path" ]; then
-                    echo "Downloader: $mp4_file_clean ..."
-                    wget -nv -P "$download_dir" "$remote_file_url"
-                    if [ $? -ne 0 ]; then
-                        echo "Advarsel: Kunne ikke downloade $mp4_file_clean fra $remote_file_url"
-                    fi
-                else
-                    : # Gør ingenting hvis filen findes
-                fi
-            done
-            IFS=$SAVEIFS
-            echo "Download-loop afsluttet."
+            download_files "$mp4_files"
         fi
     else
         echo "Port 21 er ikke åben på $target_ip. Selvom dette script downloader via HTTP, indikerer dette, at FTP-adgang (hvis relevant for andre formål) muligvis ikke er tilgængelig."
@@ -221,27 +234,7 @@ echo "Kontrollerer om port 21 (FTP) er åben på $target_ip..."
             echo "$mp4_files"
             echo "---"
             echo "Starter download til: $download_dir"
-            SAVEIFS=$IFS
-            IFS=$'\n'
-            for mp4_file in $mp4_files; do
-                mp4_file_clean=$(echo "$mp4_file" | tr -d '\r')
-                if [[ -z "$mp4_file_clean" ]]; then
-                    continue
-                fi
-                local_file_path="$download_dir/$mp4_file_clean"
-                remote_file_url="${html_url}/${mp4_file_clean}"
-                if [ ! -e "$local_file_path" ]; then
-                    echo "Downloader: $mp4_file_clean ..."
-                    wget -nv -P "$download_dir" "$remote_file_url"
-                    if [ $? -ne 0 ]; then
-                        echo "Advarsel: Kunne ikke downloade $mp4_file_clean fra $remote_file_url"
-                    fi
-                else
-                    : 
-                fi
-            done
-            IFS=$SAVEIFS
-            echo "Download-loop afsluttet."
+            download_files "$mp4_files"
         fi
     fi
 

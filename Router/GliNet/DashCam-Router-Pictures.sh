@@ -1,6 +1,6 @@
 #!/bin/bash
-# Version:      1.0
-# Date:         2026-10-10
+# Version:      1.1
+# Date:         2026-11-13
 # Test Run:
 # Developper:   Nenad(a)dragic(.)com
 
@@ -134,6 +134,41 @@ if [ $? -ne 0 ]; then
     exit 1 # EXIT trap vil håndtere cleanup af PID-fil
 fi
 
+# Midlertidig mappe til igangværende downloads. Ligger på samme SD-kort som $download_dir
+# (så mv er en ren omdøbning), men UDEN FOR DCIM, så halve filer aldrig sendes til NAS'en.
+part_dir="/mnt/sda1/.dashcam-part/Photo"
+mkdir -p "$part_dir"
+if [ $? -ne 0 ]; then
+    echo "Fejl: Kunne ikke oprette den midlertidige mappe '$part_dir'. Afslutter."
+    exit 1
+fi
+# Rester fra en kørsel, der blev afbrudt midt i en fil (kameraet/routeren slukkede)
+rm -f "$part_dir"/*
+
+# Henter de filer på listen ($1, én pr. linje), som ikke allerede findes i $download_dir.
+# Hver fil hentes til $part_dir og flyttes først til $download_dir, når wget er lykkedes.
+# Tidligere blev der hentet direkte til $download_dir: blev wget afbrudt, lå der en halv fil,
+# som næste kørsel sprang over ("findes allerede"), og som blev sendt videre til NAS'en.
+download_files() {
+    local list=$1 name
+    local IFS=$'\n'
+    for name in $list; do
+        name=$(echo "$name" | tr -d '\r')   # fjern evt. carriage return
+        [[ -z "$name" ]] && continue
+        [ -e "$download_dir/$name" ] && continue   # allerede hentet helt
+        echo "Downloader: $name ..."
+        rm -f "$part_dir/$name"
+        if wget -nv -P "$part_dir" "${html_url}/${name}" && [ -s "$part_dir/$name" ] \
+           && mv "$part_dir/$name" "$download_dir/$name"; then
+            :
+        else
+            echo "Advarsel: Kunne ikke downloade $name fra ${html_url}/${name} - prøves igen ved næste kørsel"
+            rm -f "$part_dir/$name"
+        fi
+    done
+    echo "Download-loop afsluttet."
+}
+
 echo "Forsøger at hente filliste fra: $html_url"
 
 # Hent HTML-indholdet og udtræk JPG-filnavne
@@ -159,36 +194,7 @@ else
     echo "---"
     echo "Starter download til: $download_dir"
 
-    # Loop gennem hver fundet JPG-fil
-    # IFS=$'\n' sikrer, at filer med spatier (usandsynligt her) håndteres korrekt
-    SAVEIFS=$IFS
-    IFS=$'\n'
-    for jpg_file in $jpg_files; do
-        # Fjern eventuelle carriage return tegn (\r) som kan snige sig ind fra wget/sed
-        jpg_file_clean=$(echo "$jpg_file" | tr -d '\r')
-        if [[ -z "$jpg_file_clean" ]]; then # Spring over hvis linjen blev tom efter rensning
-            continue
-        fi
-
-        local_file_path="$download_dir/$jpg_file_clean"
-        remote_file_url="${html_url}/${jpg_file_clean}" # Byg den fulde URL til filen
-
-        # Tjek om filen allerede eksisterer lokalt
-        if [ ! -e "$local_file_path" ]; then
-            echo "Downloader: $jpg_file_clean ..."
-            # Download filen til den specificerede mappe (-P)
-            # -nv (non-verbose) viser kun essentielle beskeder og fejl
-            wget -nv -P "$download_dir" "$remote_file_url"
-            if [ $? -ne 0 ]; then
-                echo "Advarsel: Kunne ikke downloade $jpg_file_clean fra $remote_file_url"
-            fi
-        else
-            # echo "Filen $jpg_file_clean eksisterer allerede, springer over." # Gør denne valgfri/mindre støjende
-            : # Gør ingenting hvis filen findes (mindre output)
-        fi
-    done
-    IFS=$SAVEIFS # Gendan IFS
-    echo "Download-loop afsluttet."
+    download_files "$jpg_files"
 fi
 
 echo "Script arbejde udført. Forbereder normal afslutning."
