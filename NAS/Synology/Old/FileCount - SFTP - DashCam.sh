@@ -11,16 +11,16 @@ echo '** NAS - NAS ** NAS - NAS ** NAS - NAS **'
 echo '********************************************'
 echo ""
 
-files_count=$(ls -l /volume1/DashCam/Photo | wc -l)
+files_count=$(find /volume1/DashCam/Photo -mindepth 1 -maxdepth 1 -type f ! -name '.*' -printf '.' | wc -c)
 echo "Photos: $files_count"
 
-files_count=$(ls -l /volume1/DashCam/Movie | wc -l)
+files_count=$(find /volume1/DashCam/Movie -mindepth 1 -maxdepth 1 -type f ! -name '.*' -printf '.' | wc -c)
 echo "Movie: $files_count"
 
-files_count=$(ls -l /volume1/DashCam/Movie/RO | wc -l)
+files_count=$(find /volume1/DashCam/Movie/RO -mindepth 1 -maxdepth 1 -type f ! -name '.*' -printf '.' | wc -c)
 echo "Movie RO: $files_count"
 
-files_count=$(ls -l /volume1/DashCam/Movie/Parking | wc -l)
+files_count=$(find /volume1/DashCam/Movie/Parking -mindepth 1 -maxdepth 1 -type f ! -name '.*' -printf '.' | wc -c)
 echo "Movie Parking: $files_count"
 
 echo ""
