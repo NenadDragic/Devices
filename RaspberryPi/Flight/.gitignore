@@ -1,0 +1,4 @@
+# Genereres af Data_Output.py / cron, hører ikke til i Git
+*.html
+*.log
+__pycache__/

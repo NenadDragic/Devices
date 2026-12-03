@@ -1,0 +1,6 @@
+# Data, rapporter og logs genereres på Pi'en, hører ikke til i Git
+logs/
+*.log
+*.csv
+crash_log.txt
+__pycache__/

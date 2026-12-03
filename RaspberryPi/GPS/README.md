@@ -1,0 +1,50 @@
+# GPS
+
+Scripts and service unit on the Raspberry Pi `gps` (Debian 12, user `admina`). A GPS receiver read through `gpsd` is compared with a fixed reference position to spot GPS spoofing and jamming over North Zealand. The result is an HTML status report that is uploaded to dragic.com.
+
+## Contents
+
+| File | Doc | What |
+| --- | --- | --- |
+| `gps_logging_html.py` | [gps_logging_html.md](gps_logging_html.md) | Runs as `GPS.service`. Logs positions to a daily CSV and writes `GPS_Status_Rapport.html` (hourly, on events and at start). |
+| `GPS.service` | – | systemd unit for `gps_logging_html.py`. |
+| `FTP-Data.sh` | [FTP-Data.md](FTP-Data.md) | Uploads `GPS_Status_Rapport.html` to dragic.com. Runs from cron every 2 minutes. |
+| `gps_read.py` | – | Manual test: prints latitude/longitude from `gpsd` once a second until Ctrl+C. |
+| `ftp-upload.conf.example` | – | Template for the FTP access file `~/.config/ftp-upload/gps.conf`. |
+| `NotInUse/gps_logging.py` | – | Earlier version that wrote a Markdown report instead of HTML and logged to CSV every second. |
+
+## Layout on the Pi
+
+| What | Where |
+| --- | --- |
+| Code (this folder) | `/home/admina/git/Devices/RaspberryPi/GPS/` |
+| Data: daily CSV, HTML report | `/home/admina/gps_monitor/logs/csv/`, `/home/admina/gps_monitor/logs/html/` |
+| Crash log | `/home/admina/gps_monitor/crash_log.txt` |
+| FTP access (not in Git) | `/home/admina/.config/ftp-upload/gps.conf`, mode 600 |
+
+The data paths are hardcoded in the Python scripts, so the data stays in `~/gps_monitor` while the code lives in Git.
+
+## Setup
+
+```console
+sudo apt install gpsd python3-gps
+git clone https://github.com/NenadDragic/Devices ~/git/Devices
+mkdir -p ~/.config/ftp-upload
+cp ~/git/Devices/RaspberryPi/GPS/ftp-upload.conf.example ~/.config/ftp-upload/gps.conf
+chmod 600 ~/.config/ftp-upload/gps.conf        # then fill in user and password
+sudo cp ~/git/Devices/RaspberryPi/GPS/GPS.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now GPS.service
+```
+
+Crontab of `admina`:
+
+```cron
+*/2 * * * * sh /home/admina/git/Devices/RaspberryPi/GPS/FTP-Data.sh >> /var/log/FTP-Data_job.log 2>&1
+```
+
+## Notes
+
+- The reference position (`DEFAULT_LAT`, `DEFAULT_LON`) is the home position. It is also shown in the published report.
+- The FTP account `gps@dragic.com` is shared with the Flight Pi.
+- `GPS.service` has no `Restart=`: if the script stops with an exception, it writes `crash_log.txt` and the service stays stopped until the next boot or a manual restart.
