@@ -6,7 +6,9 @@ from datetime import datetime
 from string import Template
 
 # --- KONFIGURATION ---
-BASE_DIR = "/home/admina/gps_monitor/logs"
+DATA_DIR = "/home/admina/GPS"                  # data folder (not in Git)
+BASE_DIR = os.path.join(DATA_DIR, "logs")
+CRASH_LOG = os.path.join(DATA_DIR, "crash_log.txt")
 DEFAULT_LAT = 56.078441667
 DEFAULT_LON = 12.445576667
 SPOOFING_THRESHOLD_METERS = 500
@@ -228,7 +230,7 @@ def write_html(rows):
         with open(path, "w", encoding="utf-8") as f:
             f.write(html)
     except Exception as e:
-        with open("/home/admina/gps_monitor/crash_log.txt", "a") as err_f:
+        with open(CRASH_LOG, "a") as err_f:
             err_f.write(f"HTML Error: {str(e)}\n")
 
 def load_existing_rows():
@@ -325,5 +327,5 @@ try:
         time.sleep(0.1)
 
 except Exception as e:
-    with open("/home/admina/gps_monitor/crash_log.txt", "a") as f:
+    with open(CRASH_LOG, "a") as f:
         f.write(f"{datetime.now()}: {str(e)}\n")

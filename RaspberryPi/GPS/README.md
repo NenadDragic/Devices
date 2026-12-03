@@ -1,6 +1,6 @@
 # GPS
 
-Scripts and service unit on the Raspberry Pi `gps` (Debian 12, user `admina`). A GPS receiver read through `gpsd` is compared with a fixed reference position to spot GPS spoofing and jamming over North Zealand. The result is an HTML status report that is uploaded to dragic.com.
+Scripts and service unit on the Raspberry Pi `gps` (Raspberry Pi OS based on Debian 12, user `admina`). A GPS receiver read through `gpsd` is compared with a fixed reference position to spot GPS spoofing and jamming over North Zealand. The result is an HTML status report that is uploaded to dragic.com.
 
 ## Contents
 
@@ -18,11 +18,11 @@ Scripts and service unit on the Raspberry Pi `gps` (Debian 12, user `admina`). A
 | What | Where |
 | --- | --- |
 | Code (this folder) | `/home/admina/git/Devices/RaspberryPi/GPS/` |
-| Data: daily CSV, HTML report | `/home/admina/gps_monitor/logs/csv/`, `/home/admina/gps_monitor/logs/html/` |
-| Crash log | `/home/admina/gps_monitor/crash_log.txt` |
+| Data: daily CSV, HTML report | `/home/admina/GPS/logs/csv/`, `/home/admina/GPS/logs/html/` |
+| Crash log | `/home/admina/GPS/crash_log.txt` |
 | FTP access (not in Git) | `/home/admina/.config/ftp-upload/gps.conf`, mode 600 |
 
-The data paths are hardcoded in the Python scripts, so the data stays in `~/gps_monitor` while the code lives in Git.
+The data folder is set once, in `DATA_DIR` at the top of `gps_logging_html.py` (and `OUTDIR` in `FTP-Data.sh`), so the data stays in `~/GPS` while the code lives in Git. Until December 2026 the data folder was `~/gps_monitor`.
 
 ## Setup
 

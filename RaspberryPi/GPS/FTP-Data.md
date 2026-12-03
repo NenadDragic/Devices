@@ -1,6 +1,6 @@
 # GPS Report Upload - FTP-Data.sh
 
-Uploads `GPS_Status_Rapport.html` from `/home/admina/gps_monitor/logs/html` to the root of the FTP account on dragic.com. Runs from cron every 2 minutes.
+Uploads `GPS_Status_Rapport.html` from `/home/admina/GPS/logs/html` to the root of the FTP account on dragic.com. Runs from cron every 2 minutes.
 
 ---
 
@@ -20,7 +20,7 @@ Prerequisites:
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `CONFIG` | `$FTP_CONFIG`, else `~/.config/ftp-upload/gps.conf` | Access file |
-| `OUTDIR` | `/home/admina/gps_monitor/logs/html` | Folder with the report |
+| `OUTDIR` | `/home/admina/GPS/logs/html` | Folder with the report |
 | `FILE` | `GPS_Status_Rapport.html` | File to upload |
 | `REMOTEPATH` | `/` | Remote folder |
 

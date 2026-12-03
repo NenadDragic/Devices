@@ -15,13 +15,15 @@ Normally started by `GPS.service` as `admina`.
 Prerequisites:
 
 - `gpsd` running with the receiver, and the Python module `gps` (`python3-gps`)
-- Write access to `BASE_DIR` and `/home/admina/gps_monitor/crash_log.txt`
+- Write access to `BASE_DIR` and `CRASH_LOG` (`/home/admina/GPS/crash_log.txt`)
 
 ### Configuration (top of script)
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `BASE_DIR` | `/home/admina/gps_monitor/logs` | Data folder (`csv/` and `html/` are created) |
+| `DATA_DIR` | `/home/admina/GPS` | Data folder (not in Git); the only path to change when moving the data |
+| `BASE_DIR` | `DATA_DIR/logs` | `csv/` and `html/` are created here |
+| `CRASH_LOG` | `DATA_DIR/crash_log.txt` | Crash log |
 | `DEFAULT_LAT`, `DEFAULT_LON` | home position | Reference position |
 | `SPOOFING_THRESHOLD_METERS` | `500` | Jump between two fixes that counts as spoofing |
 | `CSV_INTERVAL` | `60` | Seconds between CSV lines |

@@ -15,7 +15,7 @@
 # Køres fra cron med sh (POSIX, ingen bash-udvidelser).
 
 CONFIG="${FTP_CONFIG:-$HOME/.config/ftp-upload/gps.conf}"
-OUTDIR='/home/admina/gps_monitor/logs/html'
+OUTDIR='/home/admina/GPS/logs/html'
 
 FILE='GPS_Status_Rapport.html'
 REMOTEPATH='/'

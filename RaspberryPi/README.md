@@ -14,7 +14,7 @@ Current devices:
 |---|---|---|---|
 | [Admin](Admin/) | `admin` | Debian 12, `admina` | Dash-cam router sync, DNS health check, Eloverblik, Børneloppen, web statistics |
 | [Flight](Flight/) | `flightradar24` | Raspbian 10, `pi` | FlightRadar24 dashboard and map |
-| [GPS](GPS/) | `gps` | Debian 12, `admina` | GPS spoofing/jamming monitor |
+| [GPS](GPS/) | `gps` | Raspberry Pi OS (Debian 12), `admina` | GPS spoofing/jamming monitor |
 | [TFA](TFA/) | `tfa` | Debian 13, `admina` | weewx with a TFA KlimaLogg station, graph upload |
 
 If a script is reused across more than one device, it belongs in a shared `shared/` folder here (not yet created) instead of being duplicated per device — reference or symlink it from the device folders that use it.
