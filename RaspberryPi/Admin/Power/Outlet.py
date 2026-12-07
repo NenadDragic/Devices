@@ -9,7 +9,7 @@
 ║  Kør scriptet:                                       ║
 ║    python3 Outlet.py                                 ║
 ║                                                      ║
-║  Filerne gemmes i scriptets egen mappe.              ║
+║  Filerne gemmes i ~/Power (BASE_DIR).                ║
 ╚══════════════════════════════════════════════════════╝
 
 Butikker  : POWER Lyngby + POWER Vesterport
@@ -40,8 +40,9 @@ CATEGORIES = {
 }
 
 PAGE_SIZE  = 100
-# Filerne ligger ved siden af scriptet, uanset hvorfra det køres (fx cron)
-BASE_DIR   = os.path.dirname(os.path.abspath(__file__))
+# Data ligger i ~/Power (uden for Git), uanset hvorfra scriptet køres (fx cron)
+BASE_DIR   = os.path.expanduser("~/Power")
+os.makedirs(BASE_DIR, exist_ok=True)
 OUTPUT_CSV = os.path.join(BASE_DIR, "power_outlet_varer.csv")
 SEEN_FILE  = os.path.join(BASE_DIR, "power_outlet_set.json")
 
@@ -212,7 +213,7 @@ if __name__ == "__main__":
 """
 Kør  crontab -e  og tilføj fx (dagligt kl. 08:00):
 
-  0 8 * * * python3 /home/<bruger>/RaspberryPi/Admin/Power/Outlet.py >> /home/<bruger>/RaspberryPi/Admin/Power/outlet.log 2>&1
+  0 8 * * * python3 /home/admina/git/Devices/RaspberryPi/Admin/Power/Outlet.py >> /home/admina/Power/outlet.log 2>&1
 
-Ret stien til, hvor repoet ligger. CSV- og JSON-filerne lægges i scriptets mappe.
+CSV- og JSON-filerne lægges i ~/Power (BASE_DIR).
 """

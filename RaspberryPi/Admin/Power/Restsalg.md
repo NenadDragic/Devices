@@ -9,10 +9,10 @@ It is the same script as [`Outlet.py`](Outlet.md), but fetches a campaign instea
 ## Usage
 
 ```bash
-python3 ~/RaspberryPi/Admin/Power/Restsalg.py
+python3 ~/git/Devices/RaspberryPi/Admin/Power/Restsalg.py
 ```
 
-The output files are written next to the script, wherever it is run from.
+The output files are written to `~/Power` (`BASE_DIR`, created if missing), wherever the script is run from, so the data stays outside the Git clone.
 
 Prerequisites:
 
@@ -29,8 +29,8 @@ Prerequisites:
 | `CATEGORY_FILTER` | `BasicCategories<>1341<>1342<>1489<>10186` | Category filter sent to the API |
 | `CATEGORIES` | `1341` Bærbar PC, `1342` Stationær PC, `1489` Erhvervs stationær PC, `10186` RePOWER bærbar PC | Names used in the output |
 | `PAGE_SIZE` | `100` | Products per API call |
-| `OUTPUT_CSV` | `power_restsalg_varer.csv` in the script's folder | CSV file that every run appends to |
-| `SEEN_FILE` | `power_restsalg_set.json` in the script's folder | IDs of all products seen before |
+| `OUTPUT_CSV` | `power_restsalg_varer.csv` in `~/Power` | CSV file that every run appends to |
+| `SEEN_FILE` | `power_restsalg_set.json` in `~/Power` | IDs of all products seen before |
 
 ---
 
@@ -54,5 +54,5 @@ Prints the total, the number of new products and the number of products per cate
 
 - **The campaign ID is hardcoded.** When Power.dk ends or replaces the campaign, the script finds no products ("Ingen produkter fundet"). Find the new `cmp` and `fc` values in the browser's network tab on the campaign page.
 - **`CATEGORY_FILTER` and `CATEGORIES` must be kept in step by hand.** Unlike `Outlet.py`, the filter is not built from `CATEGORIES`.
-- The other notes for [`Outlet.py`](Outlet.md) apply here too: output files next to the script and not in git, the CSV grows on every run, a network error saves what was fetched, the exit code is `0` unless `requests` is missing, and the cron example is at the bottom of the file.
+- The other notes for [`Outlet.py`](Outlet.md) apply here too: output files in `~/Power`, outside git, the CSV grows on every run, a network error saves what was fetched, the exit code is `0` unless `requests` is missing, and the cron example is at the bottom of the file.
 - Output is in Danish.

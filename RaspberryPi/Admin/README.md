@@ -20,7 +20,7 @@ Scripts and source for services running on the Raspberry Pi `admin` (Debian 12, 
 | --- | --- |
 | Code (this folder) | `/home/admina/git/Devices/RaspberryPi/Admin/` |
 | Shared `lib/require_tools.sh` | `/home/admina/git/lib/` (clone of the `lib` repo; found by the scripts by walking up from their folder) |
-| Data | `~/DNSSEC`, `~/eloverblik`, `~/Loppe`, `~/Web-Stat`, `~/weblogs` |
+| Data | `~/DNSSEC`, `~/eloverblik`, `~/Loppe`, `~/Power`, `~/Web-Stat`, `~/weblogs` |
 | Access data (not in Git) | `~/.config/ftp-upload/dnssec.conf`, `~/.config/ftp-upload/stat.conf`, `~/.config/logfetch/config`, `~/.eloverblik_token`, all mode 600 |
 
 ## Crontab (admina)
