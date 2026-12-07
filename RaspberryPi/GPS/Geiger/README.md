@@ -19,7 +19,7 @@ Radiation monitoring on the Raspberry Pi `gps` with a **GQ GMC-800** Geiger coun
 
 | File | Doc | What |
 | --- | --- | --- |
-| `geiger_monitor.py` | [geiger_monitor.md](geiger_monitor.md) | The job: reads the counter, logs, writes `Geiger_Status.html`, uploads and mails. Run from cron every minute. |
+| `geiger_monitor.py` | [geiger_monitor.md](geiger_monitor.md) | The job: reads the counter, logs, writes `index.html`, uploads and mails. Run from cron every minute. |
 | `setup-geiger.sh` | [setup-geiger.md](setup-geiger.md) | Creates the data, config and log folders and copies the templates. Safe to run again; never overwrites. |
 | `geiger.conf.example` | – | Template for `~/.config/geiger/geiger.conf`: device, thresholds, upload intervals, mail recipient. |
 | `ftp-upload.conf.example` | – | Template for the FTP access file `~/.config/ftp-upload/geiger.conf` (account `geiger@dragic.com`). |

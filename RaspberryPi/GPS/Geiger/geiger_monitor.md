@@ -70,7 +70,7 @@ Computes the 24-hour average from readings with status `OK` (once there are `MIN
 
 ### Step 4 – Log and page
 
-Appends `Timestamp, CPM, uSv_h, Status` to `csv/Geiger_YYYY-MM-DD.csv`. Status is `OK`, `HØJ` (high but not yet an alarm), `ALARM` or `INGEN DATA`. Writes `html/Geiger_Status.html`: status and reasons, latest CPM and µSv/h, 24-hour average, min/max, a 24-hour graph and the latest 60 readings. The page reloads itself every minute.
+Appends `Timestamp, CPM, uSv_h, Status` to `csv/Geiger_YYYY-MM-DD.csv`. Status is `OK`, `HØJ` (high but not yet an alarm), `ALARM` or `INGEN DATA`. Writes `html/index.html` (shown at https://dragic.com/Geiger/): status and reasons, latest CPM and µSv/h, 24-hour average, min/max, a 24-hour graph and the latest 60 readings. The page reloads itself every minute.
 
 ### Step 5 – Mail
 

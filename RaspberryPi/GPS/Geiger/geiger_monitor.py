@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Version:      1.0
+# Version:      1.1
 # Date:         2026-12-07
 # Test Run:
 # Developper:   Nenad(a)dragic(.)com
@@ -62,7 +62,7 @@ DEFAULTS = {
     "STATION_NAME": "GPS, Nordsjælland",
 }
 DEFAULT_CONFIG = os.path.expanduser("~/.config/geiger/geiger.conf")
-HTML_NAME = "Geiger_Status.html"
+HTML_NAME = "index.html"  # så siden vises på https://dragic.com/Geiger/
 TABLE_ROWS = 60
 
 
