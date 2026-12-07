@@ -1,0 +1,15 @@
+# Eksempelkonfiguration til FTP-upload fra Geiger-jobbet.
+# setup-geiger.sh kopierer den til ~/.config/ftp-upload/geiger.conf
+# (mode 600), hvis den ikke findes. Udfyld derefter din egen kopi.
+#
+# Kun denne fil med pladsholdere hører til i repoet. Din udfyldte
+# kopi indeholder adgangskoden i klartekst og må IKKE committes.
+#
+# ANFØRSELSTEGN: adgangskoden skal stå i ENKELTE '...'.
+# Filen indlæses af shell'en, og i dobbelte "..." læses $ som
+# starten på et variabelnavn og fjernes, så login fejler med 530.
+# Indeholder adgangskoden selv et ', skrives det som '\''
+
+FTP_HOST='ftp.dragic.com'
+FTP_USER='geiger@dragic.com'
+FTP_PASS='hemmelig-adgangskode'

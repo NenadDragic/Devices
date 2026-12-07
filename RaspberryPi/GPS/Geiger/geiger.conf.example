@@ -1,0 +1,38 @@
+# Eksempelkonfiguration til Geiger-jobbet på GPS (GQ GMC-800 på USB).
+# setup-geiger.sh kopierer den til ~/.config/geiger/geiger.conf (mode 600),
+# hvis den ikke findes. Ret derefter din egen kopi, ikke denne fil.
+#
+# Filen indlæses af shell'en og læses af Python: kun NAVN='værdi'-linjer,
+# værdier i enkelte '...'. Mailadressen hører ikke til i Git (repoet er
+# offentligt), derfor ligger indstillingerne uden for repoet.
+
+# --- Tæller ---------------------------------------------------------------
+# Stabilt navn (ændrer sig ikke ved genstart, i modsætning til /dev/ttyUSB1)
+GEIGER_DEVICE='/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0'
+GEIGER_BAUD='115200'
+# Omregning CPM -> µSv/t. Tjek mod tællerens eget display og ret ved behov.
+CPM_TO_USV='0.0065'
+
+# --- Data -----------------------------------------------------------------
+GEIGER_DATA_DIR='/home/admina/Geiger'
+
+# --- Alarm ----------------------------------------------------------------
+# Alarm, hvis EN af disse er opfyldt:
+#   1. dosis over ALARM_USV µSv/t
+#   2. CPM over ALARM_FACTOR x gennemsnittet for de sidste 24 timer
+#   3. ingen gyldig måling i NODATA_MINUTES minutter
+ALARM_USV='0.30'
+ALARM_FACTOR='2'
+NODATA_MINUTES='5'
+
+# --- Upload ---------------------------------------------------------------
+# Normalt uploades én gang i timen, under alarm hvert minut.
+UPLOAD_NORMAL_MINUTES='60'
+UPLOAD_ALARM_MINUTES='1'
+FTP_CONFIG='/home/admina/.config/ftp-upload/geiger.conf'
+FTP_REMOTEPATH='/'
+
+# --- Mail -----------------------------------------------------------------
+# Sendes ved start og slut på en alarm. Kræver at GPS kan sende mail (msmtp).
+MAIL_TO='din@mailadresse.dk'
+MAIL_SUBJECT_PREFIX='[Geiger GPS]'
