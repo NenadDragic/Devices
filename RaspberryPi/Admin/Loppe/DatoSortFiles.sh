@@ -1,4 +1,13 @@
 #!/bin/bash
+# Version:      1.1
+# Date:         2026-12-07
+# Test Run:
+# Developper:   Nenad(a)dragic(.)com
+#
+# DatoSortFiles.sh — flytter Loppe-CSV'er i /home/admina/Loppe til
+# datomapper og beholder den ældste fil pr. dato i roden. Kræver bash.
+
+cd /home/admina/Loppe || exit 1
 
 # Move all root CSVs to date folders, keeping the oldest per date in root
 shopt -s nullglob

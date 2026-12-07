@@ -37,9 +37,10 @@ Scripts and source for services running on the Raspberry Pi `admin` (Debian 12, 
 5 * * * * /bin/sh /home/admina/git/Devices/RaspberryPi/Admin/Router/Router-File-Delete.sh >> /var/log/Router-File-Delete_job.log 2>&1
 
 # Loppe - see Loppe/Loppe.md (Loppe.sh needs bash)
-15 9-19 * * 1-5 /bin/bash /home/admina/git/Devices/RaspberryPi/Admin/Loppe/Loppe.sh >> /var/log/Loppe_day_job.log 2>&1
-15 9-17 * * 6,0 /bin/bash /home/admina/git/Devices/RaspberryPi/Admin/Loppe/Loppe.sh >> /var/log/Loppe_week_job.log 2>&1
-20 9-19 * * * cd /home/admina/Loppe && /usr/bin/python3 /home/admina/git/Devices/RaspberryPi/Admin/Loppe/status.py > status.txt 2>&1
+1 9-19 * * 1-5 /bin/bash /home/admina/git/Devices/RaspberryPi/Admin/Loppe/Loppe.sh >> /var/log/Loppe_day_job.log 2>&1
+1 9-17 * * 6,0 /bin/bash /home/admina/git/Devices/RaspberryPi/Admin/Loppe/Loppe.sh >> /var/log/Loppe_week_job.log 2>&1
+5 9-19 * * * cd /home/admina/Loppe && /usr/bin/python3 /home/admina/git/Devices/RaspberryPi/Admin/Loppe/status.py > status.txt 2>&1
+7 9-19 * * * /bin/bash /home/admina/git/Devices/RaspberryPi/Admin/Loppe/DatoSortFiles.sh >> /var/log/DatoSortFiles.log 2>&1
 
 # DNSSEC - see DNSSEC/Overview.md
 00 02 * * * cd /home/admina/DNSSEC && /bin/bash /home/admina/git/Devices/RaspberryPi/Admin/DNSSEC/Dns_Sundhedstjek.sh > "Sundhedscheck-$(date +\%F).txt" 2>&1

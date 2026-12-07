@@ -20,9 +20,10 @@ Prerequisites:
 Crontab of `admina`:
 
 ```cron
-15 9-19 * * 1-5 /bin/bash /home/admina/git/Devices/RaspberryPi/Admin/Loppe/Loppe.sh >> /var/log/Loppe_day_job.log 2>&1
-15 9-17 * * 6,0 /bin/bash /home/admina/git/Devices/RaspberryPi/Admin/Loppe/Loppe.sh >> /var/log/Loppe_week_job.log 2>&1
-20 9-19 * * * cd /home/admina/Loppe && /usr/bin/python3 /home/admina/git/Devices/RaspberryPi/Admin/Loppe/status.py > status.txt 2>&1
+1 9-19 * * 1-5 /bin/bash /home/admina/git/Devices/RaspberryPi/Admin/Loppe/Loppe.sh >> /var/log/Loppe_day_job.log 2>&1
+1 9-17 * * 6,0 /bin/bash /home/admina/git/Devices/RaspberryPi/Admin/Loppe/Loppe.sh >> /var/log/Loppe_week_job.log 2>&1
+5 9-19 * * * cd /home/admina/Loppe && /usr/bin/python3 /home/admina/git/Devices/RaspberryPi/Admin/Loppe/status.py > status.txt 2>&1
+7 9-19 * * * /bin/bash /home/admina/git/Devices/RaspberryPi/Admin/Loppe/DatoSortFiles.sh >> /var/log/DatoSortFiles.log 2>&1
 ```
 
 ---
