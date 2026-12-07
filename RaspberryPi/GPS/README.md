@@ -52,6 +52,7 @@ Crontab of `admina`:
 
 ## Notes
 
+- `gpsd` is pinned to the receiver by its stable name, so it never grabs the Geiger counter (CH340, also a USB serial port): in `/etc/default/gpsd` `DEVICES="/dev/serial/by-id/usb-Prolific_Technology_Inc._USB-Serial_Controller_AGARh10CD20-if00-port0"` and `USBAUTO="false"`.
 - The reference position (`DEFAULT_LAT`, `DEFAULT_LON`) is the home position. It is also shown in the published report.
 - The FTP account `gps@dragic.com` is shared with the Flight Pi.
 - `GPS.service` has no `Restart=`: if the script stops with an exception, it writes `crash_log.txt` and the service stays stopped until the next boot or a manual restart.

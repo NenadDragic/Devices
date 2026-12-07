@@ -2,7 +2,7 @@
 
 Daily DNS health check of dragic.com and related domains on the Raspberry Pi `admin`: check, turn the result into an HTML page, upload it to dragic.com. Each script has a matching `.md` file (same base name).
 
-The two check scripts are copies of the ones in the `Web_source` repo (`Scripts/Bash/`), so that everything `admin` runs is in this folder.
+The two check scripts live only here; the old copies in the `Web_source` repo (`Scripts/Bash/`) were removed in December 2026.
 
 ---
 
@@ -28,4 +28,3 @@ The working folder `/home/admina/DNSSEC` holds the daily text reports, `index.ht
 ## Notes
 
 - Until December 2026 `admin` ran an older Danish copy (`Sundhedstjech.sh`). The logic is the same; the English version prints English text, which `Dns_Sundhedstjek_html.sh` also reads.
-- A change to the check scripts belongs in both this folder and `Web_source`, or one of the copies should be removed.
