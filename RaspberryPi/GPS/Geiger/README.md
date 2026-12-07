@@ -1,10 +1,10 @@
 # Geiger
 
-Radiation monitoring on the Raspberry Pi `gps` with a **GQ GMC-800** Geiger counter on USB. Work in progress: this folder so far holds the setup script and the configuration templates; the logging and upload job comes next.
+Radiation monitoring on the Raspberry Pi `gps` with a **GQ GMC-800** Geiger counter on USB. `geiger_monitor.py` runs from cron every minute: one reading, CSV log, HTML status page, FTP upload and alarm mails.
 
-## Plan
+## How it works
 
-- Read CPM from the counter over USB (GQ-RFC1201 protocol, 115200 baud, `pyserial`) and log it to a daily CSV in `~/Geiger/csv`.
+- Every minute, read CPM from the counter over USB (GQ-RFC1201 protocol, 115200 baud, `pyserial`) and log it to a daily CSV in `~/Geiger/csv`.
 - Build an HTML status page in `~/Geiger/html` and upload it to dragic.com by FTP:
   - **normal:** once an hour (`UPLOAD_NORMAL_MINUTES`)
   - **alarm:** every minute (`UPLOAD_ALARM_MINUTES`)
@@ -13,10 +13,13 @@ Radiation monitoring on the Raspberry Pi `gps` with a **GQ GMC-800** Geiger coun
   2. CPM above `ALARM_FACTOR` × the 24-hour average (default 2)
   3. no valid reading for `NODATA_MINUTES` minutes (default 5)
 
+  Rules 1 and 2 must hold for `ALARM_CONSECUTIVE` readings in a row (default 2), and the alarm ends after `CLEAR_READINGS` normal readings in a row (default 10).
+
 ## Contents
 
 | File | Doc | What |
 | --- | --- | --- |
+| `geiger_monitor.py` | [geiger_monitor.md](geiger_monitor.md) | The job: reads the counter, logs, writes `Geiger_Status.html`, uploads and mails. Run from cron every minute. |
 | `setup-geiger.sh` | [setup-geiger.md](setup-geiger.md) | Creates the data, config and log folders and copies the templates. Safe to run again; never overwrites. |
 | `geiger.conf.example` | – | Template for `~/.config/geiger/geiger.conf`: device, thresholds, upload intervals, mail recipient. |
 | `ftp-upload.conf.example` | – | Template for the FTP access file `~/.config/ftp-upload/geiger.conf` (account `geiger@dragic.com`). |
@@ -29,7 +32,14 @@ Radiation monitoring on the Raspberry Pi `gps` with a **GQ GMC-800** Geiger coun
 | Data: daily CSV, HTML page | `/home/admina/Geiger/csv/`, `/home/admina/Geiger/html/` |
 | Settings (not in Git: contains the mail address) | `/home/admina/.config/geiger/geiger.conf`, mode 600 |
 | FTP access (not in Git) | `/home/admina/.config/ftp-upload/geiger.conf`, mode 600 |
-| Logs | `/var/log/geiger/` (owned by `admina`) |
+| Alarm state | `/home/admina/Geiger/state.json` |
+| Logs | `/var/log/geiger/geiger.log` (folder owned by `admina`) |
+
+## Crontab (admina)
+
+```cron
+* * * * * /usr/bin/python3 /home/admina/git/Devices/RaspberryPi/GPS/Geiger/geiger_monitor.py >> /var/log/geiger/geiger.log 2>&1
+```
 
 ## Hardware
 

@@ -15,6 +15,7 @@ CPM_TO_USV='0.0065'
 
 # --- Data -----------------------------------------------------------------
 GEIGER_DATA_DIR='/home/admina/Geiger'
+STATION_NAME='GPS, Nordsjælland'
 
 # --- Alarm ----------------------------------------------------------------
 # Alarm, hvis EN af disse er opfyldt:
@@ -24,6 +25,12 @@ GEIGER_DATA_DIR='/home/admina/Geiger'
 ALARM_USV='0.30'
 ALARM_FACTOR='2'
 NODATA_MINUTES='5'
+# Grænse 1 og 2 skal være overskredet så mange målinger i træk (mod falske alarmer)
+ALARM_CONSECUTIVE='2'
+# Mindst så mange målinger i døgnet, før grænse 2 bruges
+MIN_AVG_READINGS='60'
+# Alarmen ophører efter så mange normale målinger i træk
+CLEAR_READINGS='10'
 
 # --- Upload ---------------------------------------------------------------
 # Normalt uploades én gang i timen, under alarm hvert minut.
