@@ -2,6 +2,11 @@ import gps
 import time
 import math
 import os
+import sys
+import json
+import shlex
+import shutil
+import subprocess
 from datetime import datetime
 from string import Template
 
@@ -15,6 +20,17 @@ SPOOFING_THRESHOLD_METERS = 500
 CSV_INTERVAL = 60
 HTML_INTERVAL = 3600
 MAX_HTML_ROWS = 500
+
+# Mail ved unormale værdier (spoofing, jamming, nedbrud). Modtager og
+# indstillinger ligger uden for Git i MAIL_CONFIG; uden MAIL_TO sendes intet.
+MAIL_CONFIG = os.path.expanduser("~/.config/gps/gps.conf")
+MAIL_STATE = os.path.join(DATA_DIR, "mail_state.json")
+MAIL_DEFAULTS = {
+    "MAIL_TO": "",
+    "MAIL_SUBJECT_PREFIX": "[GPS]",
+    "MAIL_COOLDOWN_MINUTES": "30",   # højst én mail pr. hændelsestype i dette tidsrum
+    "JAMMING_CLEAR_SECONDS": "120",  # så længe skal der være >= 3 satellitter før "normal igen"
+}
 
 HTML_STYLE = Template("""
 <!DOCTYPE html>
@@ -256,9 +272,96 @@ def load_existing_rows():
         pass
     return rows
 
+def load_mail_config():
+    cfg = dict(MAIL_DEFAULTS)
+    try:
+        with open(MAIL_CONFIG, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                key, val = line.split("=", 1)
+                parts = shlex.split(val, comments=True)
+                cfg[key.strip()] = parts[0] if parts else ""
+    except FileNotFoundError:
+        pass
+    return cfg
+
+
+def load_mail_state():
+    try:
+        with open(MAIL_STATE, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def save_mail_state(state):
+    tmp = MAIL_STATE + ".tmp"
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(state, f)
+        os.replace(tmp, MAIL_STATE)
+    except OSError:
+        pass
+
+
+def send_mail(subject, body):
+    to = MAIL_CFG.get("MAIL_TO", "")
+    msmtp = shutil.which("msmtp")
+    if not to or not msmtp:
+        return False
+    msg = (f"To: {to}\nSubject: {MAIL_CFG['MAIL_SUBJECT_PREFIX']} {subject}\n"
+           f"Content-Type: text/plain; charset=utf-8\n\n{body}\n")
+    try:
+        r = subprocess.run([msmtp, "-t"], input=msg.encode("utf-8"),
+                           capture_output=True, timeout=60)
+        ok = r.returncode == 0
+        err = r.stderr.decode(errors="replace").strip()
+    except (OSError, subprocess.TimeoutExpired) as e:
+        ok, err = False, str(e)
+    if not ok:
+        with open(CRASH_LOG, "a") as f:
+            f.write(f"{datetime.now()}: Mail fejlede ({subject}): {err}\n")
+    return ok
+
+
+def mail_event(kind, subject, body, force=False):
+    """Send mail for en hændelsestype, højst én pr. MAIL_COOLDOWN_MINUTES.
+    Undertrykte hændelser tælles og nævnes i næste mail."""
+    state = load_mail_state()
+    entry = state.get(kind, {"last": 0, "suppressed": 0})
+    cooldown = float(MAIL_CFG["MAIL_COOLDOWN_MINUTES"]) * 60
+    now = time.time()
+    if not force and now - entry["last"] < cooldown:
+        entry["suppressed"] += 1
+    else:
+        if entry["suppressed"]:
+            body += f"\n\n({entry['suppressed']} lignende hændelser siden sidste mail blev ikke sendt.)"
+        if send_mail(subject, body):
+            entry = {"last": now, "suppressed": 0}
+    state[kind] = entry
+    save_mail_state(state)
+
+
+def now_text():
+    return datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+
+
+MAIL_CFG = load_mail_config()
+
+if "--test-mail" in sys.argv:
+    if not MAIL_CFG["MAIL_TO"]:
+        sys.exit(f"MAIL_TO er ikke sat i {MAIL_CONFIG}")
+    ok = send_mail("test", f"Testmail fra gps_logging_html.py {now_text()}.")
+    print("Mail sendt" if ok else f"Mail fejlede, se {CRASH_LOG}")
+    sys.exit(0 if ok else 1)
+
 # --- HOVEDPROGRAM ---
-session = gps.gps(mode=gps.WATCH_ENABLE)
 last_lat, last_lon = None, None
+jamming_active = False
+jamming_since = 0.0
+sats_ok_since = None
 last_csv_time = 0
 last_html_time = 0
 first_run = True
@@ -266,7 +369,15 @@ first_run = True
 init_files()
 html_rows = load_existing_rows()
 
+def add_row(status, lat=0.0, lon=0.0, dist=0.0):
+    global html_rows
+    html_rows.insert(0, {"timestamp": now_text(), "lat": lat, "lon": lon,
+                         "dist": dist, "status": status})
+    html_rows = html_rows[:MAX_HTML_ROWS]
+    write_html(html_rows)
+
 try:
+    session = gps.gps(mode=gps.WATCH_ENABLE)
     while True:
         report = session.next()
         current_time = time.time()
@@ -284,10 +395,21 @@ try:
             # 2. Hændelse detektering
             is_event = False
             status = "OK"
+            # Uden fix sender gpsd lat/lon 0; de sammenlignes ikke, så et
+            # fix efter et hul ikke ligner et spring på flere tusind km.
             if last_lat is not None and lat != 0:
-                if haversine(last_lat, last_lon, lat, lon) > SPOOFING_THRESHOLD_METERS:
+                jump = haversine(last_lat, last_lon, lat, lon)
+                if jump > SPOOFING_THRESHOLD_METERS:
                     status = "⚠️ ALARM: SPOOFING"
                     is_event = True
+                    mail_event("spoofing", "ALARM: spoofing mistænkt",
+                               f"Tid: {now_text()}\n"
+                               f"Positionen sprang {jump:.0f} m mellem to fix "
+                               f"(grænse {SPOOFING_THRESHOLD_METERS} m).\n"
+                               f"Før: {last_lat:.6f}, {last_lon:.6f}\n"
+                               f"Nu:  {lat:.6f}, {lon:.6f}\n"
+                               f"Afstand til referencen: {dist_to_def:.0f} m\n"
+                               f"Side: https://dragic.com/GPS_Status_Rapport.html")
 
             # 3. HTML log (time-basis, hændelse eller første kørsel)
             if first_run or is_event or (current_time - last_html_time >= HTML_INTERVAL):
@@ -306,26 +428,44 @@ try:
                 last_html_time = current_time
                 first_run = False
 
-            last_lat, last_lon = lat, lon
+            if lat != 0:
+                last_lat, last_lon = lat, lon
 
         if report['class'] == 'SKY':
             sats = getattr(report, 'satellites', [])
             if len(sats) < 3 and not first_run:
-                warn_row = {
-                    "timestamp": datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-                    "lat": 0.0,
-                    "lon": 0.0,
-                    "dist": 0.0,
-                    "status": "📡 ADVARSEL: Jamming mistænkt"
-                }
-                html_rows.insert(0, warn_row)
-                if len(html_rows) > MAX_HTML_ROWS:
-                    html_rows = html_rows[:MAX_HTML_ROWS]
-                write_html(html_rows)
+                sats_ok_since = None
                 log_to_csv(0, 0, 0, "JAMMING_WARNING")
+                # Én række og én mail ved starten, ikke for hver SKY-rapport
+                if not jamming_active:
+                    jamming_active = True
+                    jamming_since = current_time
+                    add_row("📡 ADVARSEL: Jamming mistænkt")
+                    mail_event("jamming", "ADVARSEL: jamming mistænkt",
+                               f"Tid: {now_text()}\n"
+                               f"Kun {len(sats)} synlige satellitter (under 3).\n"
+                               f"Der kommer en mail, når der igen har været mindst 3 i "
+                               f"{MAIL_CFG['JAMMING_CLEAR_SECONDS']} sekunder.\n"
+                               f"Side: https://dragic.com/GPS_Status_Rapport.html")
+            elif jamming_active and len(sats) >= 3:
+                if sats_ok_since is None:
+                    sats_ok_since = current_time
+                elif current_time - sats_ok_since >= float(MAIL_CFG["JAMMING_CLEAR_SECONDS"]):
+                    jamming_active = False
+                    minutes = (current_time - jamming_since) / 60
+                    add_row("OK: satellitter tilbage")
+                    mail_event("jamming_end", "normal igen: satellitter tilbage",
+                               f"Tid: {now_text()}\n"
+                               f"{len(sats)} synlige satellitter igen. "
+                               f"Advarslen varede ca. {minutes:.0f} minutter.", force=True)
 
         time.sleep(0.1)
 
 except Exception as e:
     with open(CRASH_LOG, "a") as f:
         f.write(f"{datetime.now()}: {str(e)}\n")
+    mail_event("crash", "FEJL: GPS-monitoren stoppede",
+               f"Tid: {now_text()}\nFejl: {e!r}\n"
+               f"GPS.service genstarter scriptet efter 60 sekunder.\n"
+               f"Se {CRASH_LOG} og: journalctl -u GPS.service")
+    sys.exit(1)

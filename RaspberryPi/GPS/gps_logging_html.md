@@ -29,6 +29,23 @@ Prerequisites:
 | `CSV_INTERVAL` | `60` | Seconds between CSV lines |
 | `HTML_INTERVAL` | `3600` | Seconds between regular report rows |
 | `MAX_HTML_ROWS` | `500` | Rows kept in the report |
+| `MAIL_CONFIG` | `~/.config/gps/gps.conf` | Mail settings (not in Git), see `gps.conf.example` |
+| `MAIL_STATE` | `DATA_DIR/mail_state.json` | When each kind of mail was last sent |
+
+### Alarm mails
+
+With `MAIL_TO` set in `~/.config/gps/gps.conf` and `msmtp` configured (`~/.msmtprc`, see `Geiger/msmtprc.example`), the script mails:
+
+| Event | Subject | When |
+| --- | --- | --- |
+| Spoofing | `ALARM: spoofing mistænkt` | A jump of more than `SPOOFING_THRESHOLD_METERS` between two fixes |
+| Jamming | `ADVARSEL: jamming mistænkt` | Fewer than 3 satellites; one mail and one report row at the start, not per SKY report |
+| Jamming over | `normal igen: satellitter tilbage` | 3 or more satellites for `JAMMING_CLEAR_SECONDS` |
+| Crash | `FEJL: GPS-monitoren stoppede` | The script stops with an error (also when `gpsd` is not reachable); `GPS.service` restarts it after 60 s |
+
+Each kind is mailed at most once per `MAIL_COOLDOWN_MINUTES` (also across restarts); suppressed events are counted in the next mail. Mail errors go to `CRASH_LOG`. Test with `python3 gps_logging_html.py --test-mail`.
+
+Positions without a fix (lat/lon 0) are not compared, so a fix after a gap is not taken as a spoofing jump.
 
 ---
 

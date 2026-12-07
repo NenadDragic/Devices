@@ -1,0 +1,8 @@
+# Skabelon til ~/.config/gps/gps.conf (mail fra gps_logging_html.py).
+# Kopiér, chmod 600, og sæt MAIL_TO. Uden MAIL_TO sendes ingen mails.
+# Mails sendes med msmtp og ~/.msmtprc (samme opsætning som Geiger).
+
+MAIL_TO='din@mailadresse.dk'
+MAIL_SUBJECT_PREFIX='[GPS]'
+MAIL_COOLDOWN_MINUTES=30      # højst én mail pr. hændelsestype i dette tidsrum
+JAMMING_CLEAR_SECONDS=120     # så længe skal der være >= 3 satellitter før "normal igen"

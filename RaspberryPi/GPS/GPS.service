@@ -5,6 +5,8 @@ After=network.target
 [Service]
 ExecStart=/usr/bin/python3 /home/admina/git/Devices/RaspberryPi/GPS/gps_logging_html.py
 User=admina
+Restart=always
+RestartSec=60
 
 [Install]
 WantedBy=multi-user.target
