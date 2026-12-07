@@ -1,0 +1,22 @@
+# Skabelon til ~/.msmtprc på GPS (msmtp bruges af geiger_monitor.py til alarmmails).
+# Kopiér til ~/.msmtprc, chmod 600, og udfyld from, user og password.
+# Gmail kræver 2-trinsbekræftelse og en app-adgangskode (16 tegn):
+#   https://myaccount.google.com/apppasswords
+# Filen indeholder adgangskoden og må ALDRIG i Git.
+
+defaults
+auth           on
+tls            on
+tls_trust_file /etc/ssl/certs/ca-certificates.crt
+logfile        /var/log/geiger/msmtp.log
+
+account        gmail
+host           smtp.gmail.com
+port           587
+# UDFYLD: Gmail-adressen (to gange) og app-adgangskoden uden mellemrum.
+# Kommentarer skal stå på egne linjer; msmtp læser alt efter værdien med.
+from           din.konto@gmail.com
+user           din.konto@gmail.com
+password       app-adgangskode-her
+
+account default : gmail

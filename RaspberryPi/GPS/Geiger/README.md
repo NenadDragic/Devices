@@ -23,6 +23,7 @@ Radiation monitoring on the Raspberry Pi `gps` with a **GQ GMC-800** Geiger coun
 | `setup-geiger.sh` | [setup-geiger.md](setup-geiger.md) | Creates the data, config and log folders and copies the templates. Safe to run again; never overwrites. |
 | `geiger.conf.example` | – | Template for `~/.config/geiger/geiger.conf`: device, thresholds, upload intervals, mail recipient. |
 | `ftp-upload.conf.example` | – | Template for the FTP access file `~/.config/ftp-upload/geiger.conf` (account `geiger@dragic.com`). |
+| `msmtprc.example` | – | Template for `~/.msmtprc` (Gmail SMTP with app password) used for alarm mails. |
 
 ## Layout on the Pi
 
@@ -54,4 +55,4 @@ Use the `by-id` names: `ttyUSB0`/`ttyUSB1` can swap at boot.
 
 - `gpsd` is configured with `DEVICES="/dev/ttyUSB0"` and `USBAUTO="true"`. It did not grab the counter when it was plugged in, but before the job goes live `gpsd` should use the Prolific `by-id` name and `USBAUTO` should be off, so it can never open the CH340.
 - `CPM_TO_USV` (default 0.0065) must be checked against the counter's own µSv/h display.
-- Alarm mails need mail on `gps` (for example `msmtp`), which is not set up yet.
+- Alarm mails are sent with `msmtp` through Gmail (app password). Setup: `sudo apt install msmtp`, then `cp msmtprc.example ~/.msmtprc`, `chmod 600 ~/.msmtprc`, fill in `from`, `user` and `password`, and set `MAIL_TO` in `~/.config/geiger/geiger.conf`. msmtp logs to `/var/log/geiger/msmtp.log` (rotated by `../logrotate-gps`). `~/.msmtprc` holds the password and must never go into Git.
