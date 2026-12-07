@@ -1,0 +1,16 @@
+# logrotate-regel for cron-logs på GPS.
+# Installeres som /etc/logrotate.d/gps-jobs (se README.md).
+# Ugentlig rotation (eller ved 10 MB), 4 gange gemmes komprimeret.
+# copytruncate, fordi cron åbner filerne med >> ved hver kørsel.
+/var/log/FTP-Data_job.log
+/var/log/geiger/*.log
+{
+    weekly
+    maxsize 10M
+    rotate 4
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+}

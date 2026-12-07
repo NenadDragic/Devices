@@ -1,0 +1,21 @@
+# logrotate-regel for cron-logs på Admin.
+# Installeres som /etc/logrotate.d/admin-jobs (se README.md).
+# Ugentlig rotation (eller ved 10 MB), 4 gange gemmes komprimeret.
+# copytruncate, fordi cron åbner filerne med >> ved hver kørsel.
+/var/log/*_job.log
+/var/log/DatoSortFiles.log
+/var/log/DNSSEC_ftp_upload.log
+/var/log/dns-tjek*.log
+/var/log/webstat/*.log
+/var/log/power/*.log
+/var/log/eloverblik/*.log
+{
+    weekly
+    maxsize 10M
+    rotate 4
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+}

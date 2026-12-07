@@ -66,6 +66,7 @@ MAILTO=""
 
 ## Notes
 
+- The cron logs in `/var/log` (`*_job.log`, DNSSEC, DatoSortFiles, dns-tjek, `webstat/`, `power/`, `eloverblik/`) are rotated by `logrotate-admin` (weekly or at 10 MB, 4 kept), installed with `sudo install -m 644 ~/git/Devices/RaspberryPi/Admin/logrotate-admin /etc/logrotate.d/admin-jobs`.
 - Code and data are kept apart: the scripts run from the Git clone and write to the data folders in the home directory, so `git pull` never touches data.
 - The Weblog-analyse scripts and `Loppe.sh` need `~/git/lib`; without it they stop with "Kunne ikke finde lib/require_tools.sh".
 - Power runs every two hours through `power_report.py`; `Outlet.py` and `Restsalg.py` can still be run by hand.

@@ -11,6 +11,7 @@ Scripts and service unit on the Raspberry Pi `gps` (Raspberry Pi OS based on Deb
 | `FTP-Data.sh` | [FTP-Data.md](FTP-Data.md) | Uploads `GPS_Status_Rapport.html` to dragic.com. Runs from cron every 2 minutes. |
 | `gps_read.py` | – | Manual test: prints latitude/longitude from `gpsd` once a second until Ctrl+C. |
 | `ftp-upload.conf.example` | – | Template for the FTP access file `~/.config/ftp-upload/gps.conf`. |
+| `logrotate-gps` | – | logrotate rule for `/var/log/FTP-Data_job.log` and `/var/log/geiger/*.log` (weekly or at 10 MB, 4 kept), installed as `/etc/logrotate.d/gps-jobs`. |
 | [`Geiger/`](Geiger/) | [Geiger/README.md](Geiger/README.md) | Radiation monitoring with a GQ GMC-800 on USB: `geiger_monitor.py` (cron every minute), setup script and config templates. |
 | `NotInUse/gps_logging.py` | – | Earlier version that wrote a Markdown report instead of HTML and logged to CSV every second. |
 
@@ -36,6 +37,7 @@ chmod 600 ~/.config/ftp-upload/gps.conf        # then fill in user and password
 sudo cp ~/git/Devices/RaspberryPi/GPS/GPS.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now GPS.service
+sudo install -m 644 ~/git/Devices/RaspberryPi/GPS/logrotate-gps /etc/logrotate.d/gps-jobs
 ```
 
 Crontab of `admina`:
