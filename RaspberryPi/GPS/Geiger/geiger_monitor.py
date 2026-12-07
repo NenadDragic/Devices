@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Version:      1.2
+# Version:      1.3
 # Date:         2026-12-07
 # Test Run:
 # Developper:   Nenad(a)dragic(.)com
@@ -366,15 +366,45 @@ def sparkline(history, width=960, height=140):
 def write_html(cfg, data_dir, now, cpm, usv, alarm, reasons, avg, history):
     row_cls = {"OK": ("", "status-ok"), "HØJ": ("warn", "status-warn"),
                "ALARM": ("alarm", "status-alarm"), "INGEN DATA": ("alarm", "status-alarm")}
-    rows = []
-    for ts, c, u, s in reversed(history[-TABLE_ROWS:]):
-        tr, td = row_cls.get(s, ("", "status-ok"))
-        rows.append(f'<tr class="{tr}"><td>{ts:%Y-%m-%d %H:%M}</td>'
-                    f'<td class="right">{"" if c is None else c}</td>'
-                    f'<td class="right">{"" if u is None else f"{u:.3f}"}</td>'
-                    f'<td class="{td}">{html.escape(s)}</td></tr>')
-    if not rows:
-        rows.append('<tr><td colspan="4" class="empty">Ingen målinger endnu</td></tr>')
+    rank = {"OK": 0, "HØJ": 1, "ALARM": 2, "INGEN DATA": 2}
+
+    # Normalt: én række pr. time (snit, min-max, antal målinger, værste status)
+    hours = {}
+    for ts, c, u, s in history:
+        hours.setdefault(ts.replace(minute=0, second=0), []).append((c, u, s))
+    hour_rows = []
+    for h in sorted(hours, reverse=True):
+        vals = hours[h]
+        cs = [c for c, _, _ in vals if c is not None]
+        us = [u for _, u, _ in vals if u is not None]
+        worst = max((s for _, _, s in vals), key=lambda s: rank.get(s, 0))
+        tr, td = row_cls.get(worst, ("", "status-ok"))
+        hour_rows.append(
+            f'<tr class="{tr}"><td>{h:%Y-%m-%d %H}:00</td>'
+            f'<td class="right">{f"{sum(cs) / len(cs):.1f}" if cs else "–"}</td>'
+            f'<td class="right dim">{f"{min(cs)}–{max(cs)}" if cs else "–"}</td>'
+            f'<td class="right">{f"{sum(us) / len(us):.3f}" if us else "–"}</td>'
+            f'<td class="right dim">{len(vals)}</td>'
+            f'<td class="{td}">{html.escape(worst)}</td></tr>')
+    if not hour_rows:
+        hour_rows.append('<tr><td colspan="6" class="empty">Ingen målinger endnu</td></tr>')
+
+    # Under alarm: også hvert minut (de seneste TABLE_ROWS målinger)
+    minute_rows = []
+    if alarm:
+        for ts, c, u, s in reversed(history[-TABLE_ROWS:]):
+            tr, td = row_cls.get(s, ("", "status-ok"))
+            minute_rows.append(f'<tr class="{tr}"><td>{ts:%Y-%m-%d %H:%M}</td>'
+                               f'<td class="right">{"" if c is None else c}</td>'
+                               f'<td class="right">{"" if u is None else f"{u:.3f}"}</td>'
+                               f'<td class="{td}">{html.escape(s)}</td></tr>')
+    minute_html = "" if not minute_rows else f"""
+    <div class="section-label status-alarm">Alarm — minut for minut (seneste {TABLE_ROWS})</div>
+    <table>
+      <thead><tr><th>Tid</th><th class="right">CPM</th><th class="right"><span class="nocase">µSv/t</span></th><th>Status</th></tr></thead>
+      <tbody>{''.join(minute_rows)}</tbody>
+    </table>
+"""
     valid = [c for (_, c, _, _) in history if c is not None]
     status = "ALARM" if alarm else "OK"
     usv_cls = "alarm" if alarm else ""
@@ -409,6 +439,10 @@ def write_html(cfg, data_dir, now, cpm, usv, alarm, reasons, avg, history):
         <span class="info-text">Over {html.escape(cfg['ALARM_USV'])} µSv/t eller {html.escape(cfg['ALARM_FACTOR'])} × døgnets gennemsnit ({html.escape(cfg['ALARM_CONSECUTIVE'])} målinger i træk), eller ingen data i {html.escape(cfg['NODATA_MINUTES'])} minutter.</span>
       </div>
       <div class="info-row">
+        <span class="info-label">Visning</span>
+        <span class="info-text">Én række pr. time med gennemsnit og værste status. Under alarm vises også hvert minut, og siden opdateres hvert minut i stedet for hver time.</span>
+      </div>
+      <div class="info-row">
         <span class="info-label">Status</span>
         <span class="info-text">
           <span class="legend-ok">&#9679; OK</span>
@@ -435,10 +469,11 @@ def write_html(cfg, data_dir, now, cpm, usv, alarm, reasons, avg, history):
     <div class="section-label">Sidste 24 timer (CPM)</div>
     {sparkline(history)}
 
-    <div class="section-label">Seneste {TABLE_ROWS} målinger</div>
+{minute_html}
+    <div class="section-label">Time for time — sidste 24 timer</div>
     <table>
-      <thead><tr><th>Tid</th><th class="right">CPM</th><th class="right"><span class="nocase">µSv/t</span></th><th>Status</th></tr></thead>
-      <tbody>{''.join(rows)}</tbody>
+      <thead><tr><th>Time</th><th class="right">CPM snit</th><th class="right">Min–max</th><th class="right"><span class="nocase">µSv/t</span> snit</th><th class="right">Målinger</th><th>Status</th></tr></thead>
+      <tbody>{''.join(hour_rows)}</tbody>
     </table>
   </main>
   <footer>© {now:%Y} Nenad Ahlstrøm Dragic</footer>
