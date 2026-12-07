@@ -12,10 +12,12 @@ Current devices:
 
 | Folder | Hostname | OS, user | What runs there |
 |---|---|---|---|
-| [Admin](Admin/) | `admin` | Debian 12, `admina` | Dash-cam router sync, DNS health check, Eloverblik, Børneloppen, web statistics |
-| [Flight](Flight/) | `flightradar24` | Raspbian 10, `pi` | FlightRadar24 dashboard and map |
-| [GPS](GPS/) | `gps` | Raspberry Pi OS (Debian 12), `admina` | GPS spoofing/jamming monitor |
-| [TFA](TFA/) | `tfa` | Debian 13, `admina` | weewx with a TFA KlimaLogg station, graph upload |
+| [Admin](Admin/) | `rpi-debs-admin` | Debian 12, `admina` | Dash-cam router sync, DNS health check, Eloverblik, Børneloppen, web statistics |
+| [Flight](Flight/) | `rpi-debs-fr24` | Raspberry Pi OS Lite 64-bit (Debian 13), `pi` | FlightRadar24 dashboard and map |
+| [GPS](GPS/) | `rpi-debs-gps` | Raspberry Pi OS (Debian 12), `admina` | GPS spoofing/jamming monitor |
+| [TFA](TFA/) | `rpi-debs-tfa` | Debian 13, `admina` | weewx with a TFA KlimaLogg station, graph upload |
+
+Hostnames follow `<hardware>-<os>-<role>`: hardware `rpi` (Raspberry Pi), `lap` (laptop), `ws` (workstation) or `vm`; OS `debs`/`debd` (Debian server/desktop) or `ubus`/`ubud` (Ubuntu server/desktop). All Pis boot to the console (`multi-user.target`); the desktop packages are still installed on `admin`, `gps` and `tfa`. The old short names (`admin`, `gps`, `tfa`, `flight24`) still work as SSH aliases.
 
 If a script is reused across more than one device, it belongs in a shared `shared/` folder here (not yet created) instead of being duplicated per device — reference or symlink it from the device folders that use it.
 

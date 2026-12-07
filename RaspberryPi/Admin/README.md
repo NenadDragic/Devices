@@ -1,6 +1,6 @@
 # Admin
 
-Scripts and source for services running on the Raspberry Pi `admin` (Debian 12, user `admina`).
+Scripts and source for services running on the Raspberry Pi `rpi-debs-admin` (Debian 12, user `admina`).
 
 ## Projects
 

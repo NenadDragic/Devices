@@ -1,6 +1,6 @@
 # GPS
 
-Scripts and service unit on the Raspberry Pi `gps` (Raspberry Pi OS based on Debian 12, user `admina`). A GPS receiver read through `gpsd` is compared with a fixed reference position to spot GPS spoofing and jamming over North Zealand. The result is an HTML status report that is uploaded to dragic.com.
+Scripts and service unit on the Raspberry Pi `rpi-debs-gps` (Raspberry Pi OS based on Debian 12, user `admina`). A GPS receiver read through `gpsd` is compared with a fixed reference position to spot GPS spoofing and jamming over North Zealand. The result is an HTML status report that is uploaded to dragic.com.
 
 ## Contents
 

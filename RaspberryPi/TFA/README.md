@@ -1,6 +1,6 @@
 # TFA
 
-Files for the Raspberry Pi `tfa` (Debian 13, user `admina`). The Pi reads a TFA KlimaLogg Pro station and its sensors with [weewx](https://weewx.com) and the KlimaLogg driver, and weewx draws temperature and humidity graphs. A cron job uploads the graphs to dragic.com.
+Files for the Raspberry Pi `rpi-debs-tfa` (Debian 13, user `admina`). The Pi reads a TFA KlimaLogg Pro station and its sensors with [weewx](https://weewx.com) and the KlimaLogg driver, and weewx draws temperature and humidity graphs. A cron job uploads the graphs to dragic.com.
 
 ## Contents
 
