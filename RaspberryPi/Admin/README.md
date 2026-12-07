@@ -9,7 +9,7 @@ Scripts and source for services running on the Raspberry Pi `admin` (Debian 12, 
 | [DNSSEC](DNSSEC/) | Daily DNS health check (DNSSEC, DMARC, CAA, SPF) of dragic.com and related domains, published as an HTML page. See [DNSSEC/Overview.md](DNSSEC/Overview.md). |
 | [ElOVerblik](ElOVerblik/) | Fetches electricity consumption from Eloverblik (Energinet DataHub) and estimates the meter reading. See [ElOVerblik/Overview.md](ElOVerblik/Overview.md). |
 | [Loppe](Loppe/) | Scrapes one Børneloppen stand several times a day and sums up its prices. See [Loppe/Loppe.md](Loppe/Loppe.md). |
-| [Power](Power/) | Scrapers that track outlet and clearance products on Power.dk and show what is new since the last run. See [Power/Overview.md](Power/Overview.md). |
+| [Power](Power/) | Scrapers that track outlet and clearance products on Power.dk; every two hours a page with current and new products is uploaded to dragic.com. See [Power/Overview.md](Power/Overview.md). |
 | [Router](Router/) | Pulls dash-cam photos and videos, status files and a weekly backup from the GL.iNet travel router to the NAS and a USB disk. See [Router/Overview.md](Router/Overview.md). |
 | [Web-Stat](Web-Stat/) | Uploads the GoAccess reports to dragic.com. See [Web-Stat/Overview.md](Web-Stat/Overview.md). |
 | [Weblog-analyse](Weblog-analyse/) | Builds GoAccess web-traffic reports from cPanel access logs for dragic.com: fetch over FTPS, build reports per domain/month/day, keep an unoverwritable archive, and clean up on a schedule. See [Weblog-analyse/Overview.md](Weblog-analyse/Overview.md) for the script index, or [Weblog-analyse/README.md](Weblog-analyse/README.md) for the full setup guide. |
@@ -21,7 +21,7 @@ Scripts and source for services running on the Raspberry Pi `admin` (Debian 12, 
 | Code (this folder) | `/home/admina/git/Devices/RaspberryPi/Admin/` |
 | Shared `lib/require_tools.sh` | `/home/admina/git/lib/` (clone of the `lib` repo; found by the scripts by walking up from their folder) |
 | Data | `~/DNSSEC`, `~/eloverblik`, `~/Loppe`, `~/Power`, `~/Web-Stat`, `~/weblogs` |
-| Access data (not in Git) | `~/.config/ftp-upload/dnssec.conf`, `~/.config/ftp-upload/stat.conf`, `~/.config/logfetch/config`, `~/.eloverblik_token`, all mode 600 |
+| Access data (not in Git) | `~/.config/ftp-upload/dnssec.conf`, `~/.config/ftp-upload/stat.conf`, `~/.config/ftp-upload/power.conf`, `~/.config/logfetch/config`, `~/.eloverblik_token`, all mode 600 |
 
 ## Crontab (admina)
 
@@ -57,6 +57,9 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 MAILTO=""
 45 1 * * * { date '+\%F \%T start'; /bin/bash /home/admina/git/Devices/RaspberryPi/Admin/Web-Stat/FTP-Upload-Web.sh; echo "exit $?"; } >> /var/log/webstat/cron.log 2>&1
 
+# Power - see Power/power_report.md
+0 */2 * * * /usr/bin/python3 /home/admina/git/Devices/RaspberryPi/Admin/Power/power_report.py >> /var/log/power/power.log 2>&1
+
 # ElOVerblik - see ElOVerblik/Overview.md
 05 * * * * /bin/bash /home/admina/git/Devices/RaspberryPi/Admin/ElOVerblik/eloverblik.sh >> /var/log/eloverblik/cron.log 2>&1
 ```
@@ -65,4 +68,4 @@ MAILTO=""
 
 - Code and data are kept apart: the scripts run from the Git clone and write to the data folders in the home directory, so `git pull` never touches data.
 - The Weblog-analyse scripts and `Loppe.sh` need `~/git/lib`; without it they stop with "Kunne ikke finde lib/require_tools.sh".
-- Power has no cron job; its scrapers are run by hand.
+- Power runs every two hours through `power_report.py`; `Outlet.py` and `Restsalg.py` can still be run by hand.

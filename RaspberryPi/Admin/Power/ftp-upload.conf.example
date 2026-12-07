@@ -1,0 +1,18 @@
+# Eksempelkonfiguration til Admin/Power/power_report.py.
+# Kopier den, og udfyld din egen kopi:
+#
+#   mkdir -p ~/.config/ftp-upload
+#   cp ftp-upload.conf.example ~/.config/ftp-upload/power.conf
+#   chmod 600 ~/.config/ftp-upload/power.conf
+#
+# Kun denne fil med pladsholdere hører til i repoet. Din udfyldte
+# kopi indeholder adgangskoden i klartekst og må IKKE committes.
+#
+# ANFØRSELSTEGN: adgangskoden skal stå i ENKELTE '...'.
+# Indeholder adgangskoden selv et ', skrives det som '\''
+
+FTP_HOST='ftp.dragic.com'
+FTP_USER='power@dragic.com'
+FTP_PASS='hemmelig-adgangskode'
+# Mappe på serveren (relativt til kontoens rod). Standard: /
+FTP_REMOTEPATH='/'

@@ -7,6 +7,8 @@ Scrapers for Power.dk that track outlet and clearance products and show what is 
 | Script | Doc | Summary |
 | --- | --- | --- |
 | `Outlet.py` | [Outlet.md](Outlet.md) | Outlet products in POWER Lyngby and POWER Vesterport (mobile phones, laptops, desktop PCs). Output: `power_outlet_varer.csv`, `power_outlet_set.json`. |
+| `power_report.py` | [power_report.md](power_report.md) | Runs both scrapers every two hours from cron, builds an HTML page (current products, new in the last 24 hours) and uploads it to dragic.com. |
+| `ftp-upload.conf.example` | – | Template for `~/.config/ftp-upload/power.conf` (account `power@dragic.com`). |
 | `Restsalg.py` | [Restsalg.md](Restsalg.md) | Products in the clearance campaign "PC, tablet og gaming" (laptops, desktop PCs, business PCs, RePOWER laptops), with a count per category. Output: `power_restsalg_varer.csv`, `power_restsalg_set.json`. |
 
 ---
