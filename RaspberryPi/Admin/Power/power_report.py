@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Version:      1.0
+# Version:      1.1
 # Date:         2026-12-07
 # Test Run:
 # Developper:   Nenad(a)dragic(.)com
@@ -144,28 +144,157 @@ def display_name(p):
     return name if not brand or name.lower().startswith(brand.lower()) else f"{brand} {name}"
 
 
+# Samme udseende som GPS Monitor og FR24 Dashboard på dragic.com
+SITE_CSS = """
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background-color: #f7f5f1;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      color: #1a1a1a; min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 4rem 2rem 6rem;
+    }
+    main { max-width: 960px; width: 100%; animation: fadein 1.4s ease both; }
+    @keyframes fadein {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .site-name {
+      display: block; font-size: 0.75rem; font-weight: 300; letter-spacing: 0.3em;
+      text-transform: uppercase; color: #999; margin-bottom: 3.5rem; text-align: center;
+      text-decoration: none; transition: color 0.2s;
+    }
+    .site-name:hover { color: #666; }
+    h1 { font-size: 2.6rem; font-weight: 300; letter-spacing: 0.03em; margin-bottom: 0.4rem; line-height: 1.2; }
+    .tagline { font-size: 1.05rem; font-style: italic; font-weight: 300; color: #777; margin-bottom: 2.8rem; }
+    .divider { width: 40px; height: 1px; background: #ccc; margin: 0 0 2.8rem 0; }
+    .meta {
+      font-size: 0.75rem; font-weight: 300; letter-spacing: 0.15em;
+      text-transform: uppercase; color: #aaa; margin-bottom: 2rem;
+      display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+    }
+    .live-dot {
+      display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+      background: #6aab6a; margin-right: 0.3rem; vertical-align: middle;
+      position: relative; top: -1px; animation: pulse 2s ease-in-out infinite;
+    }
+    .live-dot.alarm { background: #b94a48; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: 0.4; transform: scale(0.7); }
+    }
+    .section-label {
+      font-size: 0.7rem; font-weight: 300; letter-spacing: 0.25em;
+      text-transform: uppercase; color: #999; margin: 2.5rem 0 1rem 0;
+      border-bottom: 1px solid #e8e4de; padding-bottom: 0.6rem;
+    }
+    .cards {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1px; background: #e8e4de; border: 1px solid #e8e4de; margin-bottom: 0.1rem;
+    }
+    .card { background: #f7f5f1; padding: 1.2rem 1rem; transition: background 0.15s; }
+    .card:hover { background: #f0ede8; }
+    .card .label {
+      font-size: 0.65rem; font-weight: 300; letter-spacing: 0.22em;
+      text-transform: uppercase; color: #aaa; margin-bottom: 0.4rem;
+    }
+    .card .value { font-size: 1.7rem; font-weight: 300; color: #1a1a1a; line-height: 1.1; }
+    .card .value.muted { color: #888; font-size: 1.1rem; }
+    .card .value.warn  { color: #c07a2a; }
+    .card .value.alarm { color: #b94a48; }
+    .info-block { border-top: 1px solid #e8e4de; margin-bottom: 2.2rem; }
+    .info-row {
+      display: flex; gap: 1.5rem; padding: 0.7rem 0;
+      border-bottom: 1px solid #e8e4de; align-items: baseline;
+    }
+    .info-label {
+      font-size: 0.68rem; font-weight: 300; letter-spacing: 0.25em;
+      text-transform: uppercase; color: #aaa; min-width: 110px; flex-shrink: 0;
+    }
+    .info-text { font-size: 0.92rem; font-weight: 300; color: #555; font-style: italic; line-height: 1.55; }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { border-bottom: 1px solid #ccc; }
+    thead th {
+      font-size: 0.7rem; font-weight: 300; letter-spacing: 0.25em;
+      text-transform: uppercase; color: #999; padding: 0 0.5rem 0.9rem; text-align: left;
+    }
+    thead th:first-child { padding-left: 0; }
+    thead th.right { text-align: right; }
+    tbody tr { border-bottom: 1px solid #e8e4de; transition: background 0.15s; }
+    tbody tr:hover { background: #f0ede8; }
+    tbody tr.alarm { background: #fdf0f0; }
+    tbody tr.alarm:hover { background: #f9e4e4; }
+    tbody tr.warn { background: #fbf4ea; }
+    tbody td {
+      font-size: 1.0rem; font-weight: 300; line-height: 1.5;
+      padding: 0.75rem 0.5rem; color: #333; vertical-align: top;
+    }
+    tbody td:first-child { padding-left: 0; }
+    tbody td.right { text-align: right; white-space: nowrap; }
+    tbody td.dim { color: #999; font-size: 0.85rem; }
+    tbody td.empty { text-align: center; color: #bbb; padding: 2rem; font-style: italic; }
+    .status-ok    { color: #888; }
+    .status-warn  { font-weight: 400; color: #c07a2a; }
+    .status-alarm { font-weight: 400; color: #b94a48; }
+    .legend-ok   { color: #888; margin-right: 1.2rem; }
+    .legend-warn { color: #c07a2a; margin-right: 1.2rem; }
+    .legend-alarm { color: #b94a48; }
+    .nocase { text-transform: none; letter-spacing: 0.05em; }
+    .chart { border-bottom: 1px solid #e8e4de; padding-bottom: 0.6rem; }
+    .chart-note { font-size: 0.75rem; font-weight: 300; letter-spacing: 0.15em; text-transform: uppercase; color: #aaa; margin-top: 0.6rem; }
+    tbody tr.new { background: #f1f5ee; }
+    tbody tr.new:hover { background: #e8efe3; }
+    .badge-new {
+      font-size: 0.65rem; font-weight: 400; letter-spacing: 0.2em;
+      text-transform: uppercase; color: #6aab6a; margin-left: 0.5rem;
+    }
+    tbody td a { color: #333; text-decoration: none; border-bottom: 1px solid #e0dbd3; transition: color 0.2s, border-color 0.2s; }
+    tbody td a:hover { color: #000; border-color: #999; }
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+    details > summary .section-label::after { content: " +"; }
+    details[open] > summary .section-label::after { content: " −"; }
+    .csv-link {
+      font-size: 0.72rem; font-weight: 300; letter-spacing: 0.18em;
+      text-transform: uppercase; color: #1a1a1a; text-decoration: none;
+      border-bottom: 1px solid #bbb; padding-bottom: 1px;
+    }
+    .csv-link:hover { color: #555; border-color: #555; }
+    footer {
+      margin-top: 5rem; font-size: 0.7rem; font-weight: 300;
+      letter-spacing: 0.18em; color: #bbb; text-align: center;
+    }
+"""
+FONT_LINK = ('<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:'
+             'ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">')
+
+
 def table(rows, first_seen, now):
-    out = ['<table><tr><th>Kategori</th><th>Vare</th><th>Pris</th><th>Førpris</th>'
-           '<th>Spar</th><th>Lager</th><th>Set første gang</th></tr>']
+    out = ['<table><thead><tr><th>Kategori</th><th>Vare</th><th class="right">Pris</th>'
+           '<th class="right">Førpris</th><th class="right">Spar</th><th class="right">Lager</th>'
+           '<th class="right">Set første gang</th></tr></thead><tbody>']
     for p in rows:
         fs = first_seen.get(p["id"], "")
         new = bool(fs) and now - datetime.fromisoformat(fs) <= timedelta(hours=NEW_HOURS)
         name = html.escape(display_name(p))
         link = f'<a href="{html.escape(p["url"])}">{name}</a>' if p.get("url") else name
+        badge = '<span class="badge-new">Ny</span>' if new else ""
         row_cls = ' class="new"' if new else ""
         out.append(
-            f'<tr{row_cls}>'
-            f'<td>{html.escape(p["kategori"])}</td><td>{link}{" <b>NY</b>" if new else ""}</td>'
-            f'<td class="n">{kr_text(p["pris"])}</td><td class="n">{kr_text(p["førpris"])}</td>'
-            f'<td class="n">{html.escape(p["besparelse_pct"])}</td><td class="n">{html.escape(p["på_lager"])}</td>'
-            f'<td class="n">{fs.replace("T", " ") if fs else "–"}</td></tr>')
-    out.append("</table>")
+            f'<tr{row_cls}><td class="dim">{html.escape(p["kategori"])}</td><td>{link}{badge}</td>'
+            f'<td class="right">{kr_text(p["pris"])}</td><td class="right dim">{kr_text(p["førpris"])}</td>'
+            f'<td class="right">{html.escape(p["besparelse_pct"])}</td><td class="right dim">{html.escape(p["på_lager"])}</td>'
+            f'<td class="right dim">{fs.replace("T", " ") if fs else "–"}</td></tr>')
+    if not rows:
+        out.append('<tr><td colspan="7" class="empty">Ingen varer</td></tr>')
+    out.append("</tbody></table>")
     return "\n".join(out)
 
 
 def write_outputs(first_seen, status, now):
     os.makedirs(HTML_DIR, exist_ok=True)
     sections, files = [], []
+    all_ok = all(status.values()) if status else True
     for key, _, title in SOURCES:
         cur = load_json(os.path.join(DATA_DIR, f"power_{key}_aktuel.json"), {})
         rows = cur.get("varer", [])
@@ -178,37 +307,65 @@ def write_outputs(first_seen, status, now):
         files.append(csv_path)
         nye = [p for p in rows if first_seen.get(p["id"]) and
                now - datetime.fromisoformat(first_seen[p["id"]]) <= timedelta(hours=NEW_HOURS)]
-        warn = "" if status.get(key, True) else ' <span class="warn">(seneste hentning fejlede – viser forrige liste)</span>'
-        sections.append(
-            f'<h2>{html.escape(title)}</h2>'
-            f'<p>{len(rows)} varer, {len(nye)} nye de sidste {NEW_HOURS} timer. '
-            f'Hentet {cur.get("hentet", "–").replace("T", " ")}.{warn} '
-            f'<a href="power_{key}_aktuel.csv">CSV</a></p>'
-            + (f'<h3>Nye de sidste {NEW_HOURS} timer</h3>' + table(nye, first_seen, now) if nye else "<p>Ingen nye varer.</p>")
-            + '<details><summary>Alle varer</summary>' + table(rows, first_seen, now) + '</details>')
+        failed = not status.get(key, True)
+        hentet = cur.get("hentet", "–").replace("T", " ")
+        best = max((pct(p["besparelse_pct"]) for p in rows), default=0)
+        sections.append(f"""
+    <div class="section-label">{html.escape(title)}</div>
+    <div class="cards">
+      <div class="card"><div class="label">Varer</div><div class="value">{len(rows)}</div></div>
+      <div class="card"><div class="label">Nye {NEW_HOURS} t</div><div class="value">{len(nye)}</div></div>
+      <div class="card"><div class="label">Største rabat</div><div class="value muted">{f"{best}%" if best else "–"}</div></div>
+      <div class="card"><div class="label">Hentet</div><div class="value {'warn' if failed else 'muted'}">{hentet[-5:] if hentet != "–" else "–"}</div></div>
+    </div>
+    <p class="meta" style="margin-top:1rem">
+      {'<span class="status-alarm">Seneste hentning fejlede – viser forrige liste</span>' if failed else ''}
+      <a href="power_{key}_aktuel.csv" class="csv-link">CSV →</a>
+    </p>
+    {('<div class="section-label">Nye de sidste ' + str(NEW_HOURS) + ' timer</div>' + table(nye, first_seen, now)) if nye else ''}
+    <details>
+      <summary><div class="section-label">Alle varer ({len(rows)})</div></summary>
+      {table(rows, first_seen, now)}
+    </details>""")
 
     page = f"""<!DOCTYPE html>
 <html lang="da">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Power – outlet og restsalg</title>
-<style>
- body {{ font-family: system-ui, sans-serif; max-width: 1100px; margin: 2em auto; padding: 0 1em; color: #1a202c; }}
- table {{ border-collapse: collapse; width: 100%; font-size: .9em; margin-bottom: 1em; }}
- td, th {{ border-bottom: 1px solid #e2e8f0; padding: .25em .5em; text-align: left; }}
- td.n {{ text-align: right; white-space: nowrap; }}
- tr.new td {{ background: #f0fff4; }}
- b {{ color: #2f855a; font-size: .8em; }}
- .warn {{ color: #c53030; }}
- summary {{ cursor: pointer; font-weight: bold; margin: .5em 0; }}
- .small {{ color: #718096; font-size: .85em; }}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Power Outlet — Dragic.com</title>
+  {FONT_LINK}
+  <style>{SITE_CSS}</style>
 </head>
 <body>
-<h1>Power – outlet og restsalg</h1>
+  <main>
+    <a href="https://www.dragic.com" class="site-name">Dragic.com</a>
+    <h1>Power Outlet</h1>
+    <p class="tagline">Outlet og restsalg fra power.dk — opdateres hver anden time</p>
+    <div class="divider"></div>
+
+    <div class="info-block">
+      <div class="info-row">
+        <span class="info-label">Outlet</span>
+        <span class="info-text">Mobiltelefoner, bærbare og stationære pc'er i POWER Lyngby og POWER Vesterport.</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Restsalg</span>
+        <span class="info-text">Kampagnen "PC, tablet og gaming": bærbare, stationære, erhvervs-pc'er og RePOWER.</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Ny</span>
+        <span class="info-text">Varer set første gang inden for de sidste {NEW_HOURS} timer er markeret med grønt.</span>
+      </div>
+    </div>
+
+    <p class="meta">
+      <span><span class="live-dot{'' if all_ok else ' alarm'}"></span><span class="{'status-ok' if all_ok else 'status-alarm'}">{'OK' if all_ok else 'Fejl ved hentning'}</span></span>
+      <span>Opdateret: {now:%Y-%m-%d %H:%M}</span>
+    </p>
 {''.join(sections)}
-<p class="small">Opdateret {now:%Y-%m-%d %H:%M}. Hentes hver anden time fra power.dk.</p>
+  </main>
+  <footer>© {now:%Y} Nenad Ahlstrøm Dragic</footer>
 </body>
 </html>
 """

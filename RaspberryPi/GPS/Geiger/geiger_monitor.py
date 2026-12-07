@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Version:      1.1
+# Version:      1.2
 # Date:         2026-12-07
 # Test Run:
 # Developper:   Nenad(a)dragic(.)com
@@ -234,70 +234,214 @@ def evaluate(cfg, state, now, cpm, usv, history):
 
 # --- HTML ----------------------------------------------------------------------
 
-def sparkline(history, width=720, height=120):
-    pts = [(ts, c) for (ts, c, _, _) in history if c is not None]
+# Samme udseende som GPS Monitor og FR24 Dashboard på dragic.com
+SITE_CSS = """
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background-color: #f7f5f1;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      color: #1a1a1a; min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 4rem 2rem 6rem;
+    }
+    main { max-width: 960px; width: 100%; animation: fadein 1.4s ease both; }
+    @keyframes fadein {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .site-name {
+      display: block; font-size: 0.75rem; font-weight: 300; letter-spacing: 0.3em;
+      text-transform: uppercase; color: #999; margin-bottom: 3.5rem; text-align: center;
+      text-decoration: none; transition: color 0.2s;
+    }
+    .site-name:hover { color: #666; }
+    h1 { font-size: 2.6rem; font-weight: 300; letter-spacing: 0.03em; margin-bottom: 0.4rem; line-height: 1.2; }
+    .tagline { font-size: 1.05rem; font-style: italic; font-weight: 300; color: #777; margin-bottom: 2.8rem; }
+    .divider { width: 40px; height: 1px; background: #ccc; margin: 0 0 2.8rem 0; }
+    .meta {
+      font-size: 0.75rem; font-weight: 300; letter-spacing: 0.15em;
+      text-transform: uppercase; color: #aaa; margin-bottom: 2rem;
+      display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+    }
+    .live-dot {
+      display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+      background: #6aab6a; margin-right: 0.3rem; vertical-align: middle;
+      position: relative; top: -1px; animation: pulse 2s ease-in-out infinite;
+    }
+    .live-dot.alarm { background: #b94a48; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: 0.4; transform: scale(0.7); }
+    }
+    .section-label {
+      font-size: 0.7rem; font-weight: 300; letter-spacing: 0.25em;
+      text-transform: uppercase; color: #999; margin: 2.5rem 0 1rem 0;
+      border-bottom: 1px solid #e8e4de; padding-bottom: 0.6rem;
+    }
+    .cards {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1px; background: #e8e4de; border: 1px solid #e8e4de; margin-bottom: 0.1rem;
+    }
+    .card { background: #f7f5f1; padding: 1.2rem 1rem; transition: background 0.15s; }
+    .card:hover { background: #f0ede8; }
+    .card .label {
+      font-size: 0.65rem; font-weight: 300; letter-spacing: 0.22em;
+      text-transform: uppercase; color: #aaa; margin-bottom: 0.4rem;
+    }
+    .card .value { font-size: 1.7rem; font-weight: 300; color: #1a1a1a; line-height: 1.1; }
+    .card .value.muted { color: #888; font-size: 1.1rem; }
+    .card .value.warn  { color: #c07a2a; }
+    .card .value.alarm { color: #b94a48; }
+    .info-block { border-top: 1px solid #e8e4de; margin-bottom: 2.2rem; }
+    .info-row {
+      display: flex; gap: 1.5rem; padding: 0.7rem 0;
+      border-bottom: 1px solid #e8e4de; align-items: baseline;
+    }
+    .info-label {
+      font-size: 0.68rem; font-weight: 300; letter-spacing: 0.25em;
+      text-transform: uppercase; color: #aaa; min-width: 110px; flex-shrink: 0;
+    }
+    .info-text { font-size: 0.92rem; font-weight: 300; color: #555; font-style: italic; line-height: 1.55; }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { border-bottom: 1px solid #ccc; }
+    thead th {
+      font-size: 0.7rem; font-weight: 300; letter-spacing: 0.25em;
+      text-transform: uppercase; color: #999; padding: 0 0.5rem 0.9rem; text-align: left;
+    }
+    thead th:first-child { padding-left: 0; }
+    thead th.right { text-align: right; }
+    tbody tr { border-bottom: 1px solid #e8e4de; transition: background 0.15s; }
+    tbody tr:hover { background: #f0ede8; }
+    tbody tr.alarm { background: #fdf0f0; }
+    tbody tr.alarm:hover { background: #f9e4e4; }
+    tbody tr.warn { background: #fbf4ea; }
+    tbody td {
+      font-size: 1.0rem; font-weight: 300; line-height: 1.5;
+      padding: 0.75rem 0.5rem; color: #333; vertical-align: top;
+    }
+    tbody td:first-child { padding-left: 0; }
+    tbody td.right { text-align: right; white-space: nowrap; }
+    tbody td.dim { color: #999; font-size: 0.85rem; }
+    tbody td.empty { text-align: center; color: #bbb; padding: 2rem; font-style: italic; }
+    .status-ok    { color: #888; }
+    .status-warn  { font-weight: 400; color: #c07a2a; }
+    .status-alarm { font-weight: 400; color: #b94a48; }
+    .legend-ok   { color: #888; margin-right: 1.2rem; }
+    .legend-warn { color: #c07a2a; margin-right: 1.2rem; }
+    .legend-alarm { color: #b94a48; }
+    .nocase { text-transform: none; letter-spacing: 0.05em; }
+    .chart { border-bottom: 1px solid #e8e4de; padding-bottom: 0.6rem; }
+    .chart-note { font-size: 0.75rem; font-weight: 300; letter-spacing: 0.15em; text-transform: uppercase; color: #aaa; margin-top: 0.6rem; }
+    footer {
+      margin-top: 5rem; font-size: 0.7rem; font-weight: 300;
+      letter-spacing: 0.18em; color: #bbb; text-align: center;
+    }
+"""
+FONT_LINK = ('<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:'
+             'ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">')
+
+
+def sparkline(history, width=960, height=140):
+    buckets = {}
+    for ts, c, _, _ in history:
+        if c is not None:
+            key = ts.replace(minute=ts.minute - ts.minute % 10, second=0)
+            buckets.setdefault(key, []).append(c)
+    pts = [(k, sum(v) / len(v)) for k, v in sorted(buckets.items())]  # snit pr. 10 min
     if len(pts) < 2:
-        return "<p>For få målinger til en graf endnu.</p>"
+        return '<p class="chart-note">For få målinger til en graf endnu</p>'
     t0, t1 = pts[0][0], pts[-1][0]
     span = max((t1 - t0).total_seconds(), 1)
     cmax = max(c for _, c in pts) or 1
     coords = " ".join(
         f"{(ts - t0).total_seconds() / span * width:.1f},{height - c / cmax * (height - 10):.1f}"
         for ts, c in pts)
-    return (f'<svg viewBox="0 0 {width} {height}" width="100%" height="{height}" '
-            f'role="img" aria-label="CPM de sidste 24 timer">'
-            f'<polyline fill="none" stroke="#2b6cb0" stroke-width="1.5" points="{coords}"/></svg>'
-            f'<p class="small">{t0:%d/%m %H:%M} – {t1:%d/%m %H:%M}, top {cmax} CPM</p>')
+    return (f'<div class="chart"><svg viewBox="0 0 {width} {height}" width="100%" height="{height}" '
+            f'preserveAspectRatio="none" role="img" aria-label="CPM de sidste 24 timer">'
+            f'<polyline fill="none" stroke="#888" stroke-width="1" vector-effect="non-scaling-stroke" '
+            f'points="{coords}"/></svg></div>'
+            f'<p class="chart-note">{t0:%d/%m %H:%M} – {t1:%d/%m %H:%M} &nbsp;·&nbsp; snit pr. 10 min &nbsp;·&nbsp; top {cmax:.0f} CPM</p>')
 
 
 def write_html(cfg, data_dir, now, cpm, usv, alarm, reasons, avg, history):
+    row_cls = {"OK": ("", "status-ok"), "HØJ": ("warn", "status-warn"),
+               "ALARM": ("alarm", "status-alarm"), "INGEN DATA": ("alarm", "status-alarm")}
     rows = []
     for ts, c, u, s in reversed(history[-TABLE_ROWS:]):
-        cls = "" if s == "OK" else ' class="warn"'
-        rows.append(f"<tr{cls}><td>{ts:%Y-%m-%d %H:%M}</td><td>{'' if c is None else c}</td>"
-                    f"<td>{'' if u is None else f'{u:.3f}'}</td><td>{html.escape(s)}</td></tr>")
+        tr, td = row_cls.get(s, ("", "status-ok"))
+        rows.append(f'<tr class="{tr}"><td>{ts:%Y-%m-%d %H:%M}</td>'
+                    f'<td class="right">{"" if c is None else c}</td>'
+                    f'<td class="right">{"" if u is None else f"{u:.3f}"}</td>'
+                    f'<td class="{td}">{html.escape(s)}</td></tr>')
+    if not rows:
+        rows.append('<tr><td colspan="4" class="empty">Ingen målinger endnu</td></tr>')
     valid = [c for (_, c, _, _) in history if c is not None]
     status = "ALARM" if alarm else "OK"
-    color = "#c53030" if alarm else "#2f855a"
-    reason_html = "".join(f"<li>{html.escape(r)}</li>" for r in reasons)
+    usv_cls = "alarm" if alarm else ""
+    reason_rows = "".join(
+        f'<div class="info-row"><span class="info-label">Årsag</span>'
+        f'<span class="info-text status-alarm">{html.escape(r)}</span></div>' for r in reasons)
+    station = html.escape(cfg["STATION_NAME"])
     page = f"""<!DOCTYPE html>
 <html lang="da">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="refresh" content="60">
-<title>Geiger – {html.escape(cfg['STATION_NAME'])}</title>
-<style>
- body {{ font-family: system-ui, sans-serif; max-width: 760px; margin: 2em auto; padding: 0 1em; color: #1a202c; }}
- .status {{ font-size: 1.6em; font-weight: bold; color: {color}; }}
- .big {{ font-size: 2.2em; font-weight: bold; }}
- table {{ border-collapse: collapse; width: 100%; font-size: .9em; }}
- td, th {{ border-bottom: 1px solid #e2e8f0; padding: .25em .5em; text-align: right; }}
- td:first-child, th:first-child, td:last-child, th:last-child {{ text-align: left; }}
- tr.warn td {{ background: #fff5f5; }}
- .small {{ color: #718096; font-size: .85em; }}
- .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1em; margin: 1em 0; }}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="refresh" content="60">
+  <title>Geiger Monitor — Dragic.com</title>
+  {FONT_LINK}
+  <style>{SITE_CSS}</style>
 </head>
 <body>
-<h1>Geiger – {html.escape(cfg['STATION_NAME'])}</h1>
-<p class="status">Status: {status}</p>
-{f'<ul>{reason_html}</ul>' if reasons else ''}
-<div class="grid">
- <div><div class="small">Seneste CPM</div><div class="big">{'–' if cpm is None else cpm}</div></div>
- <div><div class="small">µSv/t</div><div class="big">{'–' if usv is None else f'{usv:.3f}'}</div></div>
- <div><div class="small">Snit 24 t (CPM)</div><div class="big">{'–' if avg is None else f'{avg:.1f}'}</div></div>
- <div><div class="small">Min / max 24 t</div><div class="big">{f'{min(valid)} / {max(valid)}' if valid else '–'}</div></div>
-</div>
-<h2>Sidste 24 timer</h2>
-{sparkline(history)}
-<h2>Seneste {TABLE_ROWS} målinger</h2>
-<table>
-<tr><th>Tid</th><th>CPM</th><th>µSv/t</th><th>Status</th></tr>
-{''.join(rows)}
-</table>
-<p class="small">Opdateret {now:%Y-%m-%d %H:%M:%S}. GQ GMC-800, omregning {cfg['CPM_TO_USV']} µSv/t pr. CPM.
-Alarmgrænser: {cfg['ALARM_USV']} µSv/t, {cfg['ALARM_FACTOR']} x 24-timers snit, {cfg['NODATA_MINUTES']} min uden data.</p>
+  <main>
+    <a href="https://www.dragic.com" class="site-name">Dragic.com</a>
+    <h1>Geiger Monitor</h1>
+    <p class="tagline">Baggrundsstråling — {station}</p>
+    <div class="divider"></div>
+
+    <div class="info-block">
+      <div class="info-row">
+        <span class="info-label">Måling</span>
+        <span class="info-text">GQ GMC-800 Geiger-tæller, én måling i minuttet. Dosis = CPM × {html.escape(cfg['CPM_TO_USV'])} µSv/t. Normal dansk baggrund er ca. 0,08–0,15 µSv/t.</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Alarm</span>
+        <span class="info-text">Over {html.escape(cfg['ALARM_USV'])} µSv/t eller {html.escape(cfg['ALARM_FACTOR'])} × døgnets gennemsnit ({html.escape(cfg['ALARM_CONSECUTIVE'])} målinger i træk), eller ingen data i {html.escape(cfg['NODATA_MINUTES'])} minutter.</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Status</span>
+        <span class="info-text">
+          <span class="legend-ok">&#9679; OK</span>
+          <span class="legend-warn">&#9679; Høj</span>
+          <span class="legend-alarm">&#9679; Alarm / ingen data</span>
+        </span>
+      </div>
+      {reason_rows}
+    </div>
+
+    <p class="meta">
+      <span><span class="live-dot{' alarm' if alarm else ''}"></span><span class="{'status-alarm' if alarm else 'status-ok'}">{status}</span></span>
+      <span>Opdateret: {now:%Y-%m-%d %H:%M}</span>
+    </p>
+
+    <div class="section-label">Lige nu</div>
+    <div class="cards">
+      <div class="card"><div class="label">CPM</div><div class="value {usv_cls}">{'–' if cpm is None else cpm}</div></div>
+      <div class="card"><div class="label"><span class="nocase">µSv/t</span></div><div class="value {usv_cls}">{'–' if usv is None else f'{usv:.3f}'}</div></div>
+      <div class="card"><div class="label">Snit 24 t (CPM)</div><div class="value muted">{'–' if avg is None else f'{avg:.1f}'}</div></div>
+      <div class="card"><div class="label">Min / max 24 t</div><div class="value muted">{f'{min(valid)} / {max(valid)}' if valid else '–'}</div></div>
+    </div>
+
+    <div class="section-label">Sidste 24 timer (CPM)</div>
+    {sparkline(history)}
+
+    <div class="section-label">Seneste {TABLE_ROWS} målinger</div>
+    <table>
+      <thead><tr><th>Tid</th><th class="right">CPM</th><th class="right"><span class="nocase">µSv/t</span></th><th>Status</th></tr></thead>
+      <tbody>{''.join(rows)}</tbody>
+    </table>
+  </main>
+  <footer>© {now:%Y} Nenad Ahlstrøm Dragic</footer>
 </body>
 </html>
 """
