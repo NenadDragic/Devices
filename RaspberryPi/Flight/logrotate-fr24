@@ -1,4 +1,4 @@
-# logrotate-regel for FTP-Data.sh's cron-log på flightradar24.
+# logrotate-regel for FTP-Data.sh's cron-log på rpi-debs-fr24.
 # Installeres som /etc/logrotate.d/fr24-output (se README.md).
 # Ugentlig rotation, 4 uger gemmes komprimeret. copytruncate, fordi
 # cron åbner filen med >> ved hver kørsel.

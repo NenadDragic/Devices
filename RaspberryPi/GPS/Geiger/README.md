@@ -1,6 +1,6 @@
 # Geiger
 
-Radiation monitoring on the Raspberry Pi `gps` with a **GQ GMC-800** Geiger counter on USB. `geiger_monitor.py` runs from cron every minute: one reading, CSV log, HTML status page, FTP upload and alarm mails.
+Radiation monitoring on the Raspberry Pi `rpi-debs-gps` with a **GQ GMC-800** Geiger counter on USB. `geiger_monitor.py` runs from cron every minute: one reading, CSV log, HTML status page, FTP upload and alarm mails.
 
 ## How it works
 
