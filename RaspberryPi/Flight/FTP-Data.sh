@@ -9,14 +9,14 @@
 # Filerne genereres af Data_Output.py (FR24.service) i OUTDIR.
 # Adgangen (FTP_HOST, FTP_USER, FTP_PASS) ligger i en fil uden for Git:
 #   mkdir -p ~/.config/ftp-upload
-#   cp ftp-upload.conf.example ~/.config/ftp-upload/gps.conf
-#   chmod 600 ~/.config/ftp-upload/gps.conf
+#   cp ftp-upload.conf.example ~/.config/ftp-upload/fr24.conf
+#   chmod 600 ~/.config/ftp-upload/fr24.conf
 #
 # Køres fra cron med sh (POSIX, ingen bash-udvidelser).
 
 echo "--- $(date '+%Y-%m-%d %H:%M:%S') --- FTP upload started"
 
-CONFIG="${FTP_CONFIG:-$HOME/.config/ftp-upload/gps.conf}"
+CONFIG="${FTP_CONFIG:-$HOME/.config/ftp-upload/fr24.conf}"
 OUTDIR='/home/pi/Scripts/FR24-Output'
 
 FILE_1='fr24_dashboard.html'

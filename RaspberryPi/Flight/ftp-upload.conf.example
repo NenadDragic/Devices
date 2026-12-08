@@ -2,8 +2,8 @@
 # Kopier den, og udfyld din egen kopi:
 #
 #   mkdir -p ~/.config/ftp-upload
-#   cp ftp-upload.conf.example ~/.config/ftp-upload/gps.conf
-#   chmod 600 ~/.config/ftp-upload/gps.conf
+#   cp ftp-upload.conf.example ~/.config/ftp-upload/fr24.conf
+#   chmod 600 ~/.config/ftp-upload/fr24.conf
 #
 # Kun denne fil med pladsholdere hører til i repoet. Din udfyldte
 # kopi indeholder adgangskoden i klartekst og må IKKE committes.
@@ -14,5 +14,5 @@
 # Indeholder adgangskoden selv et ', skrives det som '\''
 
 FTP_HOST='ftp.dragic.com'
-FTP_USER='bruger@dragic.com'
+FTP_USER='fr24@dragic.com'
 FTP_PASS='hemmelig-adgangskode'

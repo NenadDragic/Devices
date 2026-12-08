@@ -13,13 +13,13 @@ sh ~/git/Devices/RaspberryPi/Flight/FTP-Data.sh
 Prerequisites:
 
 - The `ftp` client
-- `~/.config/ftp-upload/gps.conf` with `FTP_HOST`, `FTP_USER` and `FTP_PASS` (copy `ftp-upload.conf.example`, mode 600)
+- `~/.config/ftp-upload/fr24.conf` with `FTP_HOST`, `FTP_USER` and `FTP_PASS` (copy `ftp-upload.conf.example`, mode 600)
 
 ### Configuration (top of script)
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `CONFIG` | `$FTP_CONFIG`, else `~/.config/ftp-upload/gps.conf` | Access file |
+| `CONFIG` | `$FTP_CONFIG`, else `~/.config/ftp-upload/fr24.conf` | Access file |
 | `OUTDIR` | `/home/pi/Scripts/FR24-Output` | Folder with the HTML files |
 | `FILE_1`, `FILE_2` | `fr24_dashboard.html`, `fr24_map.html` | Files to upload |
 | `REMOTEPATH` | `/` | Remote folder |

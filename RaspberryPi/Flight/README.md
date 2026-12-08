@@ -10,7 +10,7 @@ Scripts and service units on the Raspberry Pi 4 `rpi-debs-fr24` (Raspberry Pi OS
 | `FR24.service`, `FR24.timer` | – | Runs `Data_Output.py` every 2 minutes (and 2 minutes after boot). |
 | `FTP-Data.sh` | [FTP-Data.md](FTP-Data.md) | Uploads the two HTML files to dragic.com. Runs from cron every 2 minutes. |
 | `logrotate-fr24` | – | logrotate rule for `cronlog.log` (weekly, 4 weeks kept), installed as `/etc/logrotate.d/fr24-output`. |
-| `ftp-upload.conf.example` | – | Template for the FTP access file `~/.config/ftp-upload/gps.conf`. |
+| `ftp-upload.conf.example` | – | Template for the FTP access file `~/.config/ftp-upload/fr24.conf`. |
 
 ## Layout on the Pi
 
@@ -18,7 +18,7 @@ Scripts and service units on the Raspberry Pi 4 `rpi-debs-fr24` (Raspberry Pi OS
 | --- | --- |
 | Code (this folder) | `/home/pi/git/Devices/RaspberryPi/Flight/` |
 | Generated HTML (`WorkingDirectory` of the service) | `/home/pi/Scripts/FR24-Output/` |
-| FTP access (not in Git) | `/home/pi/.config/ftp-upload/gps.conf`, mode 600 |
+| FTP access (not in Git) | `/home/pi/.config/ftp-upload/fr24.conf`, mode 600 |
 
 ## Receiver stack
 
@@ -38,8 +38,8 @@ Extra packages for the scripts here: `python3-folium` (map page) and `ftp` (uplo
 sudo apt install -y git python3-folium ftp
 git clone https://github.com/NenadDragic/Devices ~/git/Devices
 mkdir -p ~/Scripts/FR24-Output ~/.config/ftp-upload
-cp ~/git/Devices/RaspberryPi/Flight/ftp-upload.conf.example ~/.config/ftp-upload/gps.conf
-chmod 600 ~/.config/ftp-upload/gps.conf        # then fill in user and password
+cp ~/git/Devices/RaspberryPi/Flight/ftp-upload.conf.example ~/.config/ftp-upload/fr24.conf
+chmod 600 ~/.config/ftp-upload/fr24.conf        # then fill in user and password
 sudo cp ~/git/Devices/RaspberryPi/Flight/FR24.service ~/git/Devices/RaspberryPi/Flight/FR24.timer /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now FR24.timer
@@ -55,5 +55,5 @@ Crontab of `pi`:
 ## Notes
 
 - `cronlog.log` gets about 1 MB a day, because `ftp -v` logs every transfer every 2 minutes. `logrotate-fr24` rotates it weekly and keeps 4 compressed weeks. Before that it had grown to 202 MB (December 2026).
-- The FTP account `gps@dragic.com` is shared with the GPS Pi.
+- Own FTP account `fr24@dragic.com` (since 2026-12-08), home directory `dragic.com/FR24`, so it can only write there. The pages are at https://dragic.com/FR24/fr24_dashboard.html. Until then FR24 shared `gps@dragic.com` (web root) with the GPS Pi.
 - `.gitignore` keeps generated HTML and logs out of Git if the script is ever run inside this folder.

@@ -370,7 +370,7 @@ def generate_dashboard(flights_data, monitor_data):
 </head>
 <body>
   <main>
-    <p class="site-name"><a href="index.html">Dragic.com</a></p>
+    <p class="site-name"><a href="/">Dragic.com</a></p>
     <h1>FR24 Dashboard</h1>
     <p class="tagline">Live FlightRadar24 feed — {radar_id}</p>
     <div class="divider"></div>
