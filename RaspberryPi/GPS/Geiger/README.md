@@ -54,5 +54,5 @@ Use the `by-id` names: `ttyUSB0`/`ttyUSB1` can swap at boot.
 ## Notes
 
 - `gpsd` is configured with `DEVICES="/dev/ttyUSB0"` and `USBAUTO="true"`. It did not grab the counter when it was plugged in, but before the job goes live `gpsd` should use the Prolific `by-id` name and `USBAUTO` should be off, so it can never open the CH340.
-- `CPM_TO_USV` (default 0.0065) must be checked against the counter's own µSv/h display.
+- `CPM_TO_USV` (default 0.01) matches the GMC-800 display (16 CPM = 0.16 µSv/h, checked 2026-12-08).
 - Alarm mails are sent with `msmtp` through Gmail (app password). Setup: `sudo apt install msmtp`, then `cp msmtprc.example ~/.msmtprc`, `chmod 600 ~/.msmtprc`, fill in `from`, `user` and `password`, and set `MAIL_TO` in `~/.config/geiger/geiger.conf`. msmtp logs to `/var/log/geiger/msmtp.log` (rotated by `../logrotate-gps`). `~/.msmtprc` holds the password and must never go into Git.

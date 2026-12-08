@@ -36,7 +36,7 @@ All settings are in `~/.config/geiger/geiger.conf` (see `geiger.conf.example`); 
 | --- | --- | --- |
 | `GEIGER_DEVICE` | CH340 `by-id` path | Serial port of the counter |
 | `GEIGER_BAUD` | `115200` | Baud rate (GMC-800) |
-| `CPM_TO_USV` | `0.0065` | µSv/h per CPM; check against the counter's display |
+| `CPM_TO_USV` | `0.01` | µSv/h per CPM; matches the GMC-800 display (checked 2026-12-08) |
 | `GEIGER_DATA_DIR` | `~/Geiger` | Data folder |
 | `STATION_NAME` | `GPS, Nordsjælland` | Shown on the page |
 | `ALARM_USV` | `0.30` | Dose limit in µSv/h |

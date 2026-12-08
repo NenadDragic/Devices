@@ -11,7 +11,7 @@
 GEIGER_DEVICE='/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0'
 GEIGER_BAUD='115200'
 # Omregning CPM -> µSv/t. Tjek mod tællerens eget display og ret ved behov.
-CPM_TO_USV='0.0065'
+CPM_TO_USV='0.01'
 
 # --- Data -----------------------------------------------------------------
 GEIGER_DATA_DIR='/home/admina/Geiger'

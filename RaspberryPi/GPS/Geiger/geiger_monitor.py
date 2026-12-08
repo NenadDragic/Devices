@@ -45,7 +45,7 @@ from datetime import datetime, timedelta
 DEFAULTS = {
     "GEIGER_DEVICE": "/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0",
     "GEIGER_BAUD": "115200",
-    "CPM_TO_USV": "0.0065",
+    "CPM_TO_USV": "0.01",
     "GEIGER_DATA_DIR": os.path.expanduser("~/Geiger"),
     "ALARM_USV": "0.30",
     "ALARM_FACTOR": "2",
