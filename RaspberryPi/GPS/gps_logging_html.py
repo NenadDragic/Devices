@@ -409,7 +409,7 @@ try:
                                f"Før: {last_lat:.6f}, {last_lon:.6f}\n"
                                f"Nu:  {lat:.6f}, {lon:.6f}\n"
                                f"Afstand til referencen: {dist_to_def:.0f} m\n"
-                               f"Side: https://dragic.com/GPS_Status_Rapport.html")
+                               f"Side: https://dragic.com/gps/GPS_Status_Rapport.html")
 
             # 3. HTML log (time-basis, hændelse eller første kørsel)
             if first_run or is_event or (current_time - last_html_time >= HTML_INTERVAL):
@@ -446,7 +446,7 @@ try:
                                f"Kun {len(sats)} synlige satellitter (under 3).\n"
                                f"Der kommer en mail, når der igen har været mindst 3 i "
                                f"{MAIL_CFG['JAMMING_CLEAR_SECONDS']} sekunder.\n"
-                               f"Side: https://dragic.com/GPS_Status_Rapport.html")
+                               f"Side: https://dragic.com/gps/GPS_Status_Rapport.html")
             elif jamming_active and len(sats) >= 3:
                 if sats_ok_since is None:
                     sats_ok_since = current_time
