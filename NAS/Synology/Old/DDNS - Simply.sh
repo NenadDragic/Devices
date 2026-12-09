@@ -4,4 +4,5 @@
 # Test Run:     2026-04-16
 # Developper:   Nenad(a)dragic(.)com
 
-curl -s -L "https://api.simply.com/ddns.php?apikey=VEoAX8fMFqaxOkmg&domain=dragic.com&hostname=nas"
+# Set SIMPLY_DDNS_APIKEY in the environment before running (do not hardcode it here). Simply.com is no longer used (2026-12-09).
+curl -s -L "https://api.simply.com/ddns.php?apikey=${SIMPLY_DDNS_APIKEY}&domain=dragic.com&hostname=nas"

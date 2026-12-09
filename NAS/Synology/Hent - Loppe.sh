@@ -3,6 +3,7 @@
 # Date:         2026-10-07
 # Test Run:
 # Developper:   Nenad(a)dragic(.)com
+# Status:       pause (Loppe er sat på pause 2026-12-08, se RaspberryPi/Admin/Loppe/Loppe.md)
 
 # Hent - Loppe: henter Loppe-filerne fra 10.0.0.215 og viser status.txt
 # Erstatter "Loppe files Copy" og "Loppe Status".
