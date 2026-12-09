@@ -5,7 +5,7 @@ Fetches the GPS monitor logs from `10.0.0.149` to `/volume1/Dragic/Rap/GPS_log` 
 ## Steps
 
 1. **Check** - exits with an error if `/volume1/Dragic/Rap` is missing, and creates `GPS_log` if needed.
-2. **Fetch** - copies `/home/admina/gps_monitor/logs` (the folder itself, no trailing `/`) into `GPS_log`, so the files land in `GPS_log/logs`. Only new and changed files are transferred, and files deleted on the source stay on the NAS.
+2. **Fetch** - copies `/home/admina/GPS/logs` (the folder itself, no trailing `/`) into `GPS_log`, so the files land in `GPS_log/logs`. Only new and changed files are transferred, and files deleted on the source stay on the NAS.
 3. **Fetched** - lists the transferred files, or `(ingen nye eller ændrede filer)` if nothing was new.
 4. **Result** - stops with an error if `rsync` failed. `rsync` code 24 (files vanished during transfer, e.g. log rotation) only gives a warning.
 5. **List** - shows `ls -alh` of `GPS_log/logs/csv/`.
@@ -14,7 +14,7 @@ Fetches the GPS monitor logs from `10.0.0.149` to `/volume1/Dragic/Rap/GPS_log` 
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `SRC` | `admina@10.0.0.149:/home/admina/gps_monitor/logs` | Remote source folder |
+| `SRC` | `admina@10.0.0.149:/home/admina/GPS/logs` | Remote source folder |
 | `DST` | `/volume1/Dragic/Rap/GPS_log` | Destination on the NAS (the parent folder must exist) |
 
 ## Options

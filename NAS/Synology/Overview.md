@@ -11,7 +11,7 @@ An index of the scripts in this folder and their documentation. Each script has 
 | `USB_Copy_Clean_Delete_Dryrun.sh`, `USB_Copy_Clean_Delete_Run.sh` | [USB_Copy_Clean_Delete.md](USB_Copy_Clean_Delete.md) | Wrappers for the two DSM tasks (one per `MODE`): set `MODE`, `KEEP=3`, `LOG_DAYS=0`, `NOPRUNE` and calls `/volume1/root-scripts/USB_Copy_Clean_Delete.sh` (in [`root-scripts/`](root-scripts/Overview.md)). Holds a `Dryrun` block and a `Run` block - run as-is, it does both back-to-back. |
 | `Hent - GPS-logs.sh` | [Hent - GPS-logs.md](Hent%20-%20GPS-logs.md) | Fetches the GPS monitor logs from `10.0.0.149` with `rsync` (new and changed files only), lists the fetched files and the CSV folder. Exits 1 on error. Replaces `Copy GPS log files.sh` (now in `Old/`). |
 | `Zip Muddi-E750.sh` | [Zip Muddi-E750.md](Zip%20Muddi-E750.md) | Runs `/volume1/root-scripts/Zip-Folders.sh -s`: packs each router backup folder in `NetBackup/Muddi-E750` to `<YYYY-MM-DD>.zip`, tests it and deletes the folder. Daily 09:00 as `root`. |
-| `Hent - Loppe.sh` | [Hent - Loppe.md](Hent%20-%20Loppe.md) | Fetches the `Loppe` folder from `10.0.0.215` with `rsync` (new and changed files only), then prints `status.txt` and the fetched files. Exits 1 on error. Replaces `Loppe files Copy.sh` and `Loppe Status.sh` (both in `Old/`). |
+| `Hent - Loppe.sh` | [Hent - Loppe.md](Hent%20-%20Loppe.md) | **Not set up in DSM - Loppe is paused since 2026-12-08.** Fetches the `Loppe` folder from `10.0.0.215` with `rsync` (new and changed files only), then prints `status.txt` and the fetched files. Exits 1 on error. Replaces `Loppe files Copy.sh` and `Loppe Status.sh` (both in `Old/`). |
 
 ## Cleanup: Combined jobs
 

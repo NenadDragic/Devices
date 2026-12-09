@@ -8,7 +8,7 @@
 # Kun nye og ændrede filer overføres. Filer, der slettes på kilden, bliver liggende på NAS'en.
 # Afslutter med exit 1 ved fejl, så DSM kan sende fejlmail.
 # Køres som ElBosso (bruger ElBossos SSH-nøgle til admina@10.0.0.149).
-SRC='admina@10.0.0.149:/home/admina/gps_monitor/logs'   # uden / til sidst: mappen logs lægges i DST, som før
+SRC='admina@10.0.0.149:/home/admina/GPS/logs'   # uden / til sidst: mappen logs lægges i DST, som før
 DST=/volume1/Dragic/Rap/GPS_log
 
 [[ -d ${DST%/*} ]] || { echo "FEJL: ${DST%/*} findes ikke"; exit 1; }

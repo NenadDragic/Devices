@@ -1,5 +1,7 @@
 # Loppe.sh
 
+> **Paused since 2026-12-08.** The four Loppe cron lines on `admin` are commented out (see [../README.md](../README.md)), and the NAS does not fetch the data (both DSM tasks disabled, `Hent - Loppe.sh` not set up). To resume: remove the `# ` from the four lines in `crontab -e` on `admin`, and set up `NAS/Synology/Hent - Loppe.sh` as a DSM task (ElBosso) instead of the old "Loppe Status" and "Copy Loppe Files To Nas".
+
 Runs [`main.py`](main.md) (from the same folder as the script) to download the product list for one Børneloppen stand, then renames `/home/admina/Loppe/output.csv` to a timestamped file and gives all CSV files in that folder back to `admina`.
 
 ---
