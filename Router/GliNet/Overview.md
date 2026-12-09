@@ -42,7 +42,7 @@ An index of the scripts in this folder and their documentation. Each script has 
 
 - **Root:** the scripts run as `root` on the router, normally from cron (see `System/crontab.txt`). None has its own root check. `Backup.sh`, `File-Count-SSH-Upload.sh`, `Router-NAS-Movie-RO.sh` and `Router-NAS-Pictures.sh` call `sudo` for `sshpass`/`rsync`.
 - **No dependency check:** the router scripts do not use the shared `lib/require_tools.sh` (it lives in the Linux-Scripts repo and is not on the router). The extra tools they need (`sshpass`, `rsync`, `nmap`) are installed with `System/Install.sh`.
-- **Destructive:** `Delete_10Days_Old_Files.sh` deletes files by age with no confirmation; `File-Count-SSH-Upload.sh` runs it every hour, and cron also runs it on its own daily at 02:00 (see `System/crontab.txt`).
+- **Destructive:** `Delete_10Days_Old_Files.sh` deletes files by age with no confirmation; `File-Count-SSH-Upload.sh` runs it every hour. (Until 2026-12-09 cron also ran it on its own daily at 02:00; that line was removed.)
 - **Password handling:** the upload scripts read the NAS password from a file under `/root/Adm/` and pass it to `sshpass` through a named pipe at `/tmp/pw_pipe.<PID>` (one per run, so the scripts can overlap); the password itself is not in git.
 - **Half-downloaded files:** the two `DashCam-Router-*.sh` download scripts fetch each file into `/mnt/sda1/.dashcam-part/` and move it into `DCIM` only when it is complete. Truncated files downloaded by earlier versions are not detected or repaired — compare file sizes with the camera if in doubt.
 - **Delete log:** `Delete_10Days_Old_Files.sh` appends every deleted path to `/root/File-Delete/<date>.txt` (earlier versions overwrote the list).

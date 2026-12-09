@@ -17,6 +17,10 @@ An index of the scripts in this folder and their documentation. Each script has 
 | --- | --- | --- |
 | `Crontab_Backup.sh` | [Crontab_Backup.md](Crontab_Backup.md) | POSIX `sh` script that saves each user's crontab to a timestamped file under `/root/Scripts/Crontab` (configurable), with options to target specific users, include system cron, prune old backups, and dry-run. |
 
+## Crontab
+
+`crontab.txt` is a copy of the router's `/etc/crontabs/root` (updated 2026-12-09). Active jobs: `DashCam-Router-Pictures.sh` every 5 min, `DashCam-Router-Movie-RO.sh` every 10 min, `File-Count-SSH-Upload.sh` hourly (it also runs `Delete_10Days_Old_Files.sh`), and `sysupgrade -b /root/Backup/mudi-config.tar.gz` daily 11:50. `DashCam-Router-Movie.sh` and `DashCam-Router-Movie-Parking.sh` are kept as commented-out lines, to enable when needed. After editing the router's crontab, copy it here; to install this file on the router, copy it to `/etc/crontabs/root` and run `/etc/init.d/cron restart`.
+
 ---
 
 ## Notes

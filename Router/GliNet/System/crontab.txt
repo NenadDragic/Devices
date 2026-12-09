@@ -1,17 +1,17 @@
-# Weekly Backup (Fridays)
-0 0 * * FRI sh Scripts/Backup.sh
+# GL.iNet Mudi GL-E750 - root crontab. Kopi i git: Devices/Router/GliNet/System/crontab.txt
 
-# Daily Delete files older then 10 days
-0 2 * * * sh Scripts/Delete_10Days_Old_Files.sh
+# DashCam: billeder hvert 5. minut
+*/5 * * * * sh Scripts/DashCam-Router-Pictures.sh >> /var/log/DashCam-Router-Pictures_job.log 2>&1
 
-# Pictures every 5 min
-*/5 * * * * sh Scripts/DashCam-Router-Pictures.sh
-*/5 * * * * sh Scripts/Router-NAS-Pictures.sh
+# DashCam: skrivebeskyttede videoer (RO) hvert 10. minut
+*/10 * * * * sh Scripts/DashCam-Router-Movie-RO.sh >> /var/log/DashCam-Router-Movie-RO_job.log 2>&1
 
-# Read only videos every 10 min
-*/10 * * * * sh Scripts/DashCam-Router-Movie-RO.sh
-*/10 * * * * sh Scripts/Router-NAS-Movie-RO.sh
+# DashCam: alle optagelser og parkeringsoptagelser - slået fra, aktiveres ved behov
+# */5 * * * * sh Scripts/DashCam-Router-Movie.sh >> /var/log/DashCam-Router-Movie_job.log 2>&1
+# */5 * * * * sh Scripts/DashCam-Router-Movie-Parking.sh >> /var/log/DashCam-Router-Movie-Parking_job.log 2>&1
 
-# Status every hour
-0 * * * * sh Scripts/File-Count-SSH-Upload.sh
+# Filtælling og sletning (kalder Delete_10Days_Old_Files.sh) hver time
+0 * * * * sh Scripts/File-Count-SSH-Upload.sh >> /var/log/File-Count-SSH-Upload_job.log 2>&1
 
+# Konfigurations-backup hver dag kl. 11:50. Admin henter /root/Backup om søndagen
+50 11 * * * sysupgrade -b /root/Backup/mudi-config.tar.gz >> /var/log/Backup_job.log 2>&1
