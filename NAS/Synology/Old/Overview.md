@@ -16,6 +16,7 @@ This `Old` subfolder holds Synology NAS Task Scheduler scripts that are no longe
 | `Copy USB - Devices.sh` | [Copy USB - Devices.md](Copy%20USB%20-%20Devices.md) | Copies all files from a USB drive to `/volume1/NetBackup/`, removing source files after transfer, then runs an unconditional `rm -rf` on the whole USB share - files that failed to transfer are deleted too. |
 | `Copy USB - Log.sh` | [Copy USB - Log.md](Copy%20USB%20-%20Log.md) | Copies log files from a USB drive to `/volume1/NetBackup/Log/`, removing the source files after transfer, then runs an unconditional `rm -rf` on the source folder - files that failed to transfer are deleted too. |
 | `Loppe files Copy.sh` | [Loppe files Copy.md](Loppe%20files%20Copy.md) | Copies the `Loppe` directory from a remote host to the NAS, then lists the destination contents. |
+| `Copy Loppe Files To Nas.sh` | [Copy Loppe Files To Nas.md](Copy%20Loppe%20Files%20To%20Nas.md) | Disabled DSM task: fetches the Loppe `.csv` and `.txt` files from `192.168.1.215` with `rsync` and a dedicated key. Replaced by `Hent - Loppe.sh`. |
 | `Copy GPS log files.sh` | [Copy GPS log files.md](Copy%20GPS%20log%20files.md) | Copies GPS monitor CSV logs from a remote host to the NAS with `scp`, then lists the destination contents. |
 | `Delete the oldest backups - Count 3.sh` | [Delete the oldest backups - Count 3.md](Delete%20the%20oldest%20backups%20-%20Count%203.md) | Loops through a list of backup folders and deletes all subdirectories except the 3 newest in each. |
 
