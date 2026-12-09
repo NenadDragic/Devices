@@ -28,6 +28,17 @@ An index of the scripts in this folder and their documentation. Each script has 
 | `Count_Files_DashCam.sh` | [Count_Files_DashCam.md](Count_Files_DashCam.md) | Queries the DashCam's web file listing over HTTP and prints a count of photos and videos in each folder. |
 | `Delete_10Days_Old_Files.sh` | [Delete_10Days_Old_Files.md](Delete_10Days_Old_Files.md) | Cleans up old files on the router's SD card and log folders: DCIM files older than 10 days, and DashCam/log files older than 30 days. |
 
+## Manual Tools
+
+Run by hand on the router, not from cron. Added to git on 2026-12-09 (they were only on the router).
+
+| Script | Doc | Summary |
+| --- | --- | --- |
+| `AllRecordingsEnable.sh` | [AllRecordingsEnable.md](AllRecordingsEnable.md) | Uncomments the `DashCam-Router-Movie.sh` and `-Movie-Parking.sh` crontab lines and restarts cron: download all recordings. |
+| `AllRecordingsDisable.sh` | [AllRecordingsDisable.md](AllRecordingsDisable.md) | Comments the two lines out again (normal state). |
+| `EmptySDCard.sh` | [EmptySDCard.md](EmptySDCard.md) | Deletes all files in the DCIM folders on the SD card. Destructive, no confirmation. |
+| `SD_Card_Files.sh` | [SD_Card_Files.md](SD_Card_Files.md) | Lists the photos and RO videos on the SD card. |
+
 ## Subfolders
 
 | Folder | Overview | What's there |
