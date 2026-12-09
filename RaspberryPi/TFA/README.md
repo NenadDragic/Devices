@@ -48,5 +48,6 @@ Reinstalling weewx from scratch (only needed for a new SD card):
 
 ## Notes
 
+- The Pi is on WiFi only. [net-watchdog](../shared/net-watchdog.md) (since 2026-12-09) pings the gateway every 5 minutes and reconnects, restarts NetworkManager or finally reboots if the network stays gone.
 - The weewx files in this folder are copies for reinstalling and comparing. weewx reads its own files in `/etc/weewx`; a change here does nothing until it is copied there.
 - `weewx.conf` contains the station position. The same position is shown in the public GPS report.

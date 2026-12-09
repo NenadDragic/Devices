@@ -72,3 +72,4 @@ journalctl -t net-watchdog -n 20
 | Pi | Since |
 |---|---|
 | `rpi-debs-fr24` | 2026-12-09 |
+| `rpi-debs-tfa` | 2026-12-09 |
