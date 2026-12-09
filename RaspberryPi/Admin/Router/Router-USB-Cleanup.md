@@ -36,6 +36,12 @@ Everything else on the USB disk is left alone.
 
 The log is rotated by `/etc/logrotate.d/admin-jobs` (`/var/log/*_job.log`).
 
+`/var/log` belongs to root, so `admina` cannot create the log file itself; without it the cron redirect fails and the job does not run. Create it once before adding the cron line:
+
+```bash
+sudo install -o admina -g admina -m 644 /dev/null /var/log/Router-USB-Cleanup_job.log
+```
+
 ## Notes
 
 - **Destructive:** deleted files are gone; the NAS keeps its own copies for 30 days.
