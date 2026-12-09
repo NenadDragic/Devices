@@ -19,7 +19,7 @@ Current devices:
 
 Hostnames follow `<hardware>-<os>-<role>`: hardware `rpi` (Raspberry Pi), `lap` (laptop), `ws` (workstation) or `vm`; OS `debs`/`debd` (Debian server/desktop) or `ubus`/`ubud` (Ubuntu server/desktop). All Pis boot to the console (`multi-user.target`); the desktop packages are still installed on `admin`, `gps` and `tfa`. The old short names (`admin`, `gps`, `tfa`, `flight24`) still work as SSH aliases.
 
-If a script is reused across more than one device, it belongs in a shared `shared/` folder here (not yet created) instead of being duplicated per device — reference or symlink it from the device folders that use it.
+If a script is reused across more than one device, it belongs in the [shared](shared/) folder instead of being duplicated per device — reference or symlink it from the device folders that use it. Today it holds [net-watchdog.sh](shared/net-watchdog.md), which brings WiFi back when NetworkManager gives up.
 
 ### Per-device folder
 

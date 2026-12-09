@@ -44,6 +44,9 @@ sudo cp ~/git/Devices/RaspberryPi/Flight/FR24.service ~/git/Devices/RaspberryPi/
 sudo systemctl daemon-reload
 sudo systemctl enable --now FR24.timer
 sudo install -m 644 ~/git/Devices/RaspberryPi/Flight/logrotate-fr24 /etc/logrotate.d/fr24-output
+sudo cp ~/git/Devices/RaspberryPi/shared/net-watchdog.service ~/git/Devices/RaspberryPi/shared/net-watchdog.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now net-watchdog.timer
 ```
 
 Crontab of `pi`:
@@ -56,4 +59,5 @@ Crontab of `pi`:
 
 - `cronlog.log` gets about 1 MB a day, because `ftp -v` logs every transfer every 2 minutes. `logrotate-fr24` rotates it weekly and keeps 4 compressed weeks. Before that it had grown to 202 MB (December 2026).
 - Own FTP account `fr24@dragic.com` (since 2026-12-08), home directory `dragic.com/FR24`, so it can only write there. The pages are at https://dragic.com/FR24/fr24_dashboard.html. Until then FR24 shared `gps@dragic.com` (web root) with the GPS Pi.
+- The Pi is on WiFi only. [net-watchdog](../shared/net-watchdog.md) (since 2026-12-09) pings the gateway every 5 minutes and reconnects, restarts NetworkManager or finally reboots if the network stays gone. Before that, an outage on 2026-12-09 lasted 4 hours, because NetworkManager gave up after an hour of rejected connections.
 - `.gitignore` keeps generated HTML and logs out of Git if the script is ever run inside this folder.

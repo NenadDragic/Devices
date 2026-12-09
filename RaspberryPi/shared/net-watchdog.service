@@ -1,0 +1,8 @@
+[Unit]
+Description=Net-vagt: genopret netværket, hvis forbindelsen er væk
+After=NetworkManager.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/default/net-watchdog
+ExecStart=/bin/bash /home/pi/git/Devices/RaspberryPi/shared/net-watchdog.sh
