@@ -8,6 +8,7 @@ An index of the scripts in this folder and their documentation. Each script has 
 
 | Script | Doc | Summary |
 | --- | --- | --- |
+| `DashCam-Router-Pictures_router-2025.sh` | [DashCam-Router-Pictures_router-2025.md](DashCam-Router-Pictures_router-2025.md) | The version that ran on the router until 2026-12-09 (2025-05-09), never in git before; replaced by v1.1 in the parent folder. |
 | `DashCam-Router-Movie-RO_router-2025.sh` | [DashCam-Router-Movie-RO_router-2025.md](DashCam-Router-Movie-RO_router-2025.md) | The version running on the router as of 2026-12-09 (2025-12-18), never in git before; replaced by v1.1 in the parent folder once that is deployed. |
 | `DashCam-Router-Movie-RO_Old.sh` | [DashCam-Router-Movie-RO_Old.md](DashCam-Router-Movie-RO_Old.md) | Superseded by `DashCam-Router-Movie-RO.sh`, which replaced the ad-hoc `ps`-based duplicate check with a PID-file lock and trap-based cleanup. |
 | `DashCam-Router-Movie-RO_Old_Old.sh` | [DashCam-Router-Movie-RO_Old_Old.md](DashCam-Router-Movie-RO_Old_Old.md) | An earlier draft of the RO-video downloader, also superseded by `DashCam-Router-Movie-RO.sh`. |
