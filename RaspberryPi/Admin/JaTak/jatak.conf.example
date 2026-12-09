@@ -1,0 +1,11 @@
+# JaTak-overvågning – kopiér til ~/.config/jatak/jatak.conf og kør chmod 600.
+# Filen ligger uden for Git, fordi repoet er offentligt.
+
+# Hvem skal have mailen
+MAIL_TO=you@example.com
+
+# Valgfrit: afsender i From-feltet (ellers bruger msmtp sin egen "from")
+#MAIL_FROM=you@example.com
+
+# Valgfrit: anden side end https://detfisk.dk/jatak
+#URL=https://detfisk.dk/jatak

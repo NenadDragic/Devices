@@ -1,6 +1,6 @@
 # Admin
 
-Scripts and source for services running on the Raspberry Pi `rpi-debs-admin` (Debian 12, user `admina`).
+Scripts and source for services running on the Raspberry Pi `rpi-debs-admin` (Debian 13 trixie, user `admina`).
 
 ## Projects
 
@@ -8,6 +8,7 @@ Scripts and source for services running on the Raspberry Pi `rpi-debs-admin` (De
 | --- | --- |
 | [DNSSEC](DNSSEC/) | Daily DNS health check (DNSSEC, DMARC, CAA, SPF) of dragic.com and related domains, published as an HTML page. See [DNSSEC/Overview.md](DNSSEC/Overview.md). |
 | [ElOVerblik](ElOVerblik/) | Fetches electricity consumption from Eloverblik (Energinet DataHub) and estimates the meter reading. See [ElOVerblik/Overview.md](ElOVerblik/Overview.md). |
+| [JaTak](JaTak/) | Checks DetFisk's JaTak page every 5 minutes and mails when a new offer appears. No web page. See [JaTak/jatak_watch.md](JaTak/jatak_watch.md). |
 | [Loppe](Loppe/) | Scrapes one Børneloppen stand several times a day and sums up its prices. See [Loppe/Loppe.md](Loppe/Loppe.md). |
 | [Power](Power/) | Scrapers that track outlet and clearance products on Power.dk; every two hours a page with current and new products is uploaded to dragic.com. See [Power/Overview.md](Power/Overview.md). |
 | [Router](Router/) | Pulls dash-cam photos and videos, status files and a weekly backup from the GL.iNet travel router to the NAS and a USB disk. See [Router/Overview.md](Router/Overview.md). |
@@ -20,8 +21,8 @@ Scripts and source for services running on the Raspberry Pi `rpi-debs-admin` (De
 | --- | --- |
 | Code (this folder) | `/home/admina/git/Devices/RaspberryPi/Admin/` |
 | Shared `lib/require_tools.sh` | `/home/admina/git/lib/` (clone of the `lib` repo; found by the scripts by walking up from their folder) |
-| Data | `~/DNSSEC`, `~/eloverblik`, `~/Loppe`, `~/Power`, `~/Web-Stat`, `~/weblogs` |
-| Access data (not in Git) | `~/.config/ftp-upload/dnssec.conf`, `~/.config/ftp-upload/stat.conf`, `~/.config/ftp-upload/power.conf`, `~/.config/logfetch/config`, `~/.eloverblik_token`, all mode 600 |
+| Data | `~/DNSSEC`, `~/eloverblik`, `~/JaTak`, `~/Loppe`, `~/Power`, `~/Web-Stat`, `~/weblogs` |
+| Access data (not in Git) | `~/.config/ftp-upload/dnssec.conf`, `~/.config/ftp-upload/stat.conf`, `~/.config/ftp-upload/power.conf`, `~/.config/logfetch/config`, `~/.eloverblik_token`, `~/.config/jatak/jatak.conf`, `~/.msmtprc`, all mode 600 |
 
 ## Crontab (admina)
 
@@ -35,6 +36,9 @@ Scripts and source for services running on the Raspberry Pi `rpi-debs-admin` (De
 5 * * * * /bin/sh /home/admina/git/Devices/RaspberryPi/Admin/Router/Router-File-Count-SD.sh >> /var/log/Router-File-Count-SD_job.log 2>&1
 5 * * * * /bin/sh /home/admina/git/Devices/RaspberryPi/Admin/Router/Router-File-Count-DashCam.sh >> /var/log/Router-File-Count-DashCam_job.log 2>&1
 5 * * * * /bin/sh /home/admina/git/Devices/RaspberryPi/Admin/Router/Router-File-Delete.sh >> /var/log/Router-File-Delete_job.log 2>&1
+
+# JaTak - see JaTak/jatak_watch.md
+*/5 * * * * /usr/bin/python3 /home/admina/git/Devices/RaspberryPi/Admin/JaTak/jatak_watch.py >> $HOME/JaTak/jatak.log 2>&1
 
 # Loppe - see Loppe/Loppe.md (Loppe.sh needs bash)
 1 9-19 * * 1-5 /bin/bash /home/admina/git/Devices/RaspberryPi/Admin/Loppe/Loppe.sh >> /var/log/Loppe_day_job.log 2>&1
