@@ -21,7 +21,7 @@ All scripts in this folder use the same template:
 | `Router-File-Count-SD.sh` | `5 * * * *` | `/root/File-Count-SD` | `/mnt/DashCam` |
 | `Router-File-Count-DashCam.sh` | `5 * * * *` | `/root/File-Count-DashCam` | `/mnt/DashCam` |
 | `Router-File-Delete.sh` | `5 * * * *` | `/root/File-Delete` | `/mnt/DashCam` |
-| `Backup_Router.sh` | `0 11 * * 7` | `/root/` | `/mnt/NetBackup/Muddi-E750/<YYYY-MM-DD>/root/` (`--mkpath`) |
+| `Backup_Router.sh` | `0 11 * * 7` | `/root/` and `/etc/config/` | `/mnt/NetBackup/Muddi-E750/<YYYY-MM-DD>/root/` and `.../etc-config/` (`--mkpath`) |
 
 `NotInUse/` holds earlier variants that are no longer in the crontab: all movies (`Router-*-Movie.sh`), parking-mode movies (`Router-*-Movie-Parking.sh`) and `TruncLog.sh` (empties `/var/log/R*.*` with `sudo truncate -s 0`).
 
@@ -43,8 +43,10 @@ All scripts in this folder use the same template:
 ## Notes
 
 - **Requirements:** an SSH key for `admina` that logs in to `root@192.168.3.4` without a password, the NAS shares mounted on `/mnt/DashCam` and `/mnt/NetBackup`, and the USB disk with UUID `ED7E-EEF2` mounted on `/media/admina/ED7E-EEF2`.
-- **Not mounted = written to the SD card:** none of the scripts check that the destination is a mount point. If a NAS share is not mounted, rsync fills the empty folder `/mnt/DashCam` or `/mnt/NetBackup` on the Pi's own SD card. (When the USB disk is unplugged its folder under `/media/admina` normally disappears, so the USB jobs fail instead.)
+- **Not mounted = written to the SD card:** none of the scripts except `Backup_Router.sh` check that the destination is a mount point. `Backup_Router.sh` (v1.1) stops with an error if `/mnt/NetBackup` is not mounted. If a NAS share is not mounted, rsync fills the empty folder `/mnt/DashCam` or `/mnt/NetBackup` on the Pi's own SD card. (When the USB disk is unplugged its folder under `/media/admina` normally disappears, so the USB jobs fail instead.)
 - **Stale lock file:** if a run is killed (reboot, power loss) the lock file stays in `/tmp` and every later run exits at step 1. `/tmp` is normally emptied at boot; otherwise delete the file by hand.
-- **Exit code:** always 0 after rsync has run, also when rsync failed. Check the `_job.log` files.
+- **Exit code:** always 0 after rsync has run, also when rsync failed. Check the `_job.log` files. Exception: `Backup_Router.sh` (v1.1) exits 1 if the NAS is not mounted or either rsync failed.
 - The scripts are called with `/bin/sh`, although the shebang says bash. They contain nothing bash-specific.
 - `Backup_Router.sh` also copies `/root/Adm/pw_nas.txt` from the router to the NAS backup.
+- `Backup_Router.sh` copies `/etc/config/` (since 2026-12-09): every UCI setting of the router (WiFi, WireGuard/OpenVPN, firewall, network, GL.iNet settings), about 54 files. It includes WiFi passwords and VPN private keys, so the NAS backup is sensitive. To restore one setting, copy the file back to `/etc/config/` on the router and run `/etc/init.d/<service> restart` (or reboot); for a full restore the GL.iNet web panel's Backup/Restore is the safer path.
+- **Router side:** `admina`'s key on the router is restricted with `command="/etc/dropbear/auto-gate.sh"` in `/etc/dropbear/authorized_keys`. The gate only accepts Admin's IP addresses and `rsync --server --sender` (read-only pull) of `/root`, `/mnt/sda1/DCIM` and `/etc/config`; everything else is refused and logged (`logread | grep auto-gate`). It is listed in `/etc/sysupgrade.conf`, so it survives a firmware upgrade. `/etc/config` was added on 2026-12-09 (backup of the old gate: `auto-gate.sh.bak-2026-12-09` on the router). The gate script itself is not in this repo.
