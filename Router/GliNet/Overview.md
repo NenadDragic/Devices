@@ -26,7 +26,7 @@ An index of the scripts in this folder and their documentation. Each script has 
 | `File-Count-SSH-Upload.sh` | [File-Count-SSH-Upload.md](File-Count-SSH-Upload.md) | The router's hourly orchestration script (run every hour from cron): runs the SD card and DashCam file-count scripts and the old-file cleanup script, logs their output to daily text files, then uploads the log folders to the NAS over SSH. |
 | `Count_Files_SD.sh` | [Count_Files_SD.md](Count_Files_SD.md) | Prints a status report for the router's SD card: photo/video counts by folder, disk usage, and the `wwan0` interface's IP address. |
 | `Count_Files_DashCam.sh` | [Count_Files_DashCam.md](Count_Files_DashCam.md) | Queries the DashCam's web file listing over HTTP and prints a count of photos and videos in each folder. |
-| `Delete_10Days_Old_Files.sh` | [Delete_10Days_Old_Files.md](Delete_10Days_Old_Files.md) | Cleans up old files on the router's SD card and log folders: raw SD card files older than 10 days, and DashCam/log files older than 30 days. |
+| `Delete_10Days_Old_Files.sh` | [Delete_10Days_Old_Files.md](Delete_10Days_Old_Files.md) | Cleans up old files on the router's SD card and log folders: DCIM files older than 10 days, and DashCam/log files older than 30 days. |
 
 ## Subfolders
 
