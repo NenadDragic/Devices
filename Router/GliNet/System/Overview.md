@@ -23,6 +23,12 @@ An index of the scripts in this folder and their documentation. Each script has 
 | --- | --- | --- |
 | `auto-gate.sh` | [auto-gate.md](auto-gate.md) | SSH forced command for Admin's key (`/etc/dropbear/auto-gate.sh`): only read-only `rsync` pulls of `/root`, `/mnt/sda1/DCIM` and `/etc/config` from Admin's IP addresses; everything else is refused and logged. |
 
+SSH is **key only** since 2026-12-10: `uci set dropbear.@dropbear[0].PasswordAuth=off` and `RootPasswordAuth=off` in `/etc/config/dropbear` (backup of the old file: `/etc/config/dropbear.bak-2026-12-10`). The keys in `/etc/dropbear/authorized_keys` are the Debian laptop, the iPhone, `lap-ubud-dev` and Admin's restricted `admin-auto` key. A new machine therefore needs its public key added by someone who already has access. If all keys are lost, turn password login back on in the web panel (LuCI → System → Administration → SSH Access → Password authentication) or with:
+
+```sh
+uci set dropbear.@dropbear[0].PasswordAuth=on; uci set dropbear.@dropbear[0].RootPasswordAuth=on; uci commit dropbear; /etc/init.d/dropbear restart
+```
+
 ## Crontab
 
 `crontab.txt` is a copy of the router's `/etc/crontabs/root` (updated 2026-12-09). Active jobs: `DashCam-Router-Pictures.sh` every 5 min, `DashCam-Router-Movie-RO.sh` every 10 min, `File-Count-SSH-Upload.sh` hourly (it also runs `Delete_10Days_Old_Files.sh`), and `sysupgrade -b /root/Backup/mudi-config.tar.gz` daily 11:50. `DashCam-Router-Movie.sh` and `DashCam-Router-Movie-Parking.sh` are kept as commented-out lines, to enable when needed. After editing the router's crontab, copy it here; to install this file on the router, copy it to `/etc/crontabs/root` and run `/etc/init.d/cron restart`.
