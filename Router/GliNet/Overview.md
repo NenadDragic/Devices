@@ -11,13 +11,7 @@ An index of the scripts in this folder and their documentation. Each script has 
 | `DashCam-Router-Movie-RO.sh` | [DashCam-Router-Movie-RO.md](DashCam-Router-Movie-RO.md) | Downloads new "RO" (protected/locked) DashCam video files from the DashCam's web-exposed `/DCIM/Movie/RO` folder to local storage, using a PID file to prevent overlapping runs. |
 | `DashCam-Router-Pictures.sh` | [DashCam-Router-Pictures.md](DashCam-Router-Pictures.md) | Downloads new photo files from the DashCam's web-exposed `/DCIM/Photo` folder to local storage, using a PID file to prevent overlapping runs. |
 
-## Upload to NAS
-
-| Script | Doc | Summary |
-| --- | --- | --- |
-| `Router-NAS-Movie-RO.sh` | [Router-NAS-Movie-RO.md](Router-NAS-Movie-RO.md) | Rsyncs the locally stored "RO" DashCam video files from the router's SD card to the NAS backup share. |
-| `Router-NAS-Pictures.sh` | [Router-NAS-Pictures.md](Router-NAS-Pictures.md) | Rsyncs the locally stored DashCam photos from the router's SD card to the NAS backup share. |
-| `Backup.sh` | [Backup.md](Backup.md) | Rsyncs the router's home directory to a date-stamped folder on the NAS backup share. |
+Uploading to the NAS is not done from the router: Admin pulls the photos, movies and `/root` (`RaspberryPi/Admin/Router/`). The old upload scripts `Backup.sh`, `Router-NAS-Movie-RO.sh` and `Router-NAS-Pictures.sh` were moved to [`NotInUse/`](NotInUse/Overview.md) on 2026-12-10.
 
 ## Counting, Reporting & Cleanup
 
@@ -51,7 +45,7 @@ Run by hand on the router, not from cron. Added to git on 2026-12-09 (they were 
 
 ## Notes
 
-- **Root:** the scripts run as `root` on the router, normally from cron (see `System/crontab.txt`). None has its own root check. `Backup.sh`, `Router-NAS-Movie-RO.sh` and `Router-NAS-Pictures.sh` call `sudo` for `sshpass`/`rsync`.
+- **Root:** the scripts run as `root` on the router, normally from cron (see `System/crontab.txt`). None has its own root check. None of the active scripts calls `sudo`.
 - **No dependency check:** the router scripts do not use the shared `lib/require_tools.sh` (it lives in the Linux-Scripts repo and is not on the router). The extra tools they need (`sshpass`, `rsync`, `nmap`) are installed with `System/Install.sh`.
 - **Destructive:** `Delete_10Days_Old_Files.sh` deletes files by age with no confirmation; `File-Count-SSH-Upload.sh` runs it every hour. (Until 2026-12-09 cron also ran it on its own daily at 02:00; that line was removed.)
 - **Logs live in RAM and are cleared every night:** `/var/log` is `/tmp/log` (tmpfs, about 59 MB), and GL.iNet's scheduled reboot (`00 03 * * 0-6 reboot` in `/tmp/gl_crontabs`, set in the web panel) empties it at 03:00. The `*_job.log` files grow about 300 KB a day, so no log rotation is needed. Logs from before the last 03:00 are gone; the reports in `/root/File-*` are on the SD card and survive the reboot. (Checked 2026-12-09.)
