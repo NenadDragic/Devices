@@ -38,7 +38,7 @@ download_dir="/mnt/sda1/DCIM/Movie/RO" # Sørg for, at denne mappe findes!
 
 # Sti til PID-filen. Bruges til at sikre, at kun én instans af scriptet kører.
 # VIGTIGT: Brug et unikt navn for dette video-script for at undgå konflikt med foto-scriptet.
-pid_file="/var/run/DashCam-Router-Videos.pid"
+pid_file="/var/run/DashCam-Router-Videos-RO.pid"
 # Scriptets eget filnavn (til brug i PID-tjek)
 script_filename=$(basename "$0")
 # === Konfiguration Slut ===

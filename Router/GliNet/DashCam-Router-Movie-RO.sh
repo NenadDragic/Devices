@@ -1,7 +1,7 @@
 #!/bin/bash
 # Version:      1.1
-# Date:         2026-11-13
-# Test Run:
+# Date:         2026-12-10
+# Test Run:     2026-12-10 Mudi GL-E750
 # Developper:   Nenad(a)dragic(.)com
 
 # === Konfiguration ===
@@ -19,7 +19,7 @@ download_dir="/mnt/sda1/DCIM/Movie/RO" # Sørg for, at denne mappe findes!
 
 # Sti til PID-filen. Bruges til at sikre, at kun én instans af scriptet kører.
 # VIGTIGT: Brug et unikt navn for dette video-script for at undgå konflikt med foto-scriptet.
-pid_file="/var/run/DashCam-Router-Videos.pid"
+pid_file="/var/run/DashCam-Router-Videos-RO.pid"   # egen fil: DashCam-Router-Movie.sh bruger ...Videos.pid
 # Scriptets eget filnavn (til brug i PID-tjek)
 script_filename=$(basename "$0")
 # === Konfiguration Slut ===
