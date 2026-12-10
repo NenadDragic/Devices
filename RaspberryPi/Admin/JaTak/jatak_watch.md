@@ -39,6 +39,8 @@ If the fetch fails, the run counts consecutive failures in the state file and ex
 
 An `HTMLParser` collects every `<div data-entity-type="Product">` on the page: `data-entity-id`, `data-url`, the text of `h3.title`, `.eyecatcher`, `.description` and the first `span.value` (the price). This is the markup of DetFisk's shop platform (Piranya); it was checked on a catalog page with real products, because the JaTak page had no offers when the script was written.
 
+DetFisk sets the shop price of JaTak offers to `0 kr.` and writes the real price in the title (for example `1 x tapas til 2 pers. 275,-`). Since v1.1 a price without any digit other than 0 is ignored, and an amount from the title (`275,-`, `99 kr`, `12,50 kr.`) is shown as `Pris: 275 kr.` instead. If the title has no amount, no price line is shown.
+
 The result is one of:
 
 | Status | When |

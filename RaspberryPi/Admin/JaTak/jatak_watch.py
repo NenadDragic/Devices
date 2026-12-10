@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# Version:      1.0
-# Date:         2026-12-09
-# Test Run:     2026-12-09 rpi-debs-admin
+# Version:      1.1
+# Date:         2026-12-10
+# Test Run:     2026-12-10 lap-debd-daily-lap (--file --dry-run)
 # Developper:   Nenad(a)dragic(.)com
 """
 jatak_watch.py - holder øje med JaTak-tilbud hos DetFisk og sender en mail,
@@ -32,6 +32,7 @@ Kun Pythons standardbibliotek bruges.
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import urllib.error
@@ -202,10 +203,24 @@ def send_mail(cfg, subject, body, dry_run):
     return True
 
 
+# v1.1: DetFisk sætter shop-prisen til 0 kr. på JaTak-tilbud og skriver den rigtige
+# pris i titlen (fx "1 x tapas til 2 pers. 275,-"). En pris på 0 vises derfor ikke;
+# i stedet bruges et beløb fra titlen, hvis der er et.
+TITLE_PRICE = re.compile(r"(\d+(?:[.,]\d+)?)\s*(?:,-|kr\.?)", re.I)
+
+
+def price_of(prod):
+    p = (prod.get("price") or "").strip()
+    if p and re.search(r"[1-9]", p):
+        return p
+    m = TITLE_PRICE.search(prod.get("title") or "")
+    return f"{m.group(1)} kr." if m else ""
+
+
 def describe(prod):
     lines = [f"• {prod['title'] or '(uden titel)'}"]
-    if prod["price"]:
-        lines.append(f"  Pris: {prod['price']}")
+    if price_of(prod):
+        lines.append(f"  Pris: {price_of(prod)}")
     if prod["eyecatcher"]:
         lines.append(f"  {prod['eyecatcher']}")
     if prod["description"]:
@@ -286,7 +301,7 @@ def main():
     if new:
         titles = ", ".join(p["title"] for p in new)
         subject = (f"JaTak hos DetFisk: {new[0]['title']}"
-                   + (f" – {new[0]['price']}" if new[0]["price"] else "")
+                   + (f" – {price_of(new[0])}" if price_of(new[0]) and price_of(new[0]) not in new[0]["title"] else "")
                    + (f" (+{len(new) - 1} mere)" if len(new) > 1 else ""))
         body = ("Nyt JaTak-tilbud hos DetFisk:\n\n"
                 + "\n\n".join(describe(p) for p in new)
