@@ -29,6 +29,29 @@ SSH is **key only** since 2026-12-10: `uci set dropbear.@dropbear[0].PasswordAut
 uci set dropbear.@dropbear[0].PasswordAuth=on; uci set dropbear.@dropbear[0].RootPasswordAuth=on; uci commit dropbear; /etc/init.d/dropbear restart
 ```
 
+## Restore
+
+The router's configuration is saved every day at 11:50 with `sysupgrade -b /root/Backup/mudi-config.tar.gz` (crontab). It holds about 100 files: all of `/etc/config` (network, WiFi, firewall, dropbear ...), `/etc/shadow`, the SSH host keys, `/etc/dropbear/authorized_keys`, `auto-gate.sh` (listed in `/etc/sysupgrade.conf`) and the root crontab. It does **not** hold `/root/Scripts`, `/root/File-*` or the SD card. Those come from git (`Router/GliNet/*.sh`) or from Admin's weekly copy.
+
+Off the router: Admin's `Backup_Router.sh` copies `/root` (with `Backup/mudi-config.tar.gz` and `Scripts/`) and `/etc/config` to the NAS every Sunday, and the NAS zips it to `/volume1/NetBackup/Muddi-E750/<date>.zip`.
+
+The archive contains passwords (WiFi keys, `/etc/shadow`): keep it out of git and do not unpack it on other machines.
+
+To restore (after a reset or on a replacement GL-E750 with the same firmware):
+
+```sh
+# 1. Take the newest mudi-config.tar.gz from the router itself, or from the newest NAS zip (<date>/root/Backup/)
+scp -O mudi-config.tar.gz root@192.168.8.1:/tmp/      # a reset router has the default address 192.168.8.1 and asks for a new password
+# 2. On the router: restore and reboot
+sysupgrade -r /tmp/mudi-config.tar.gz && reboot
+# 3. Copy the scripts back from git, then check the crontab
+scp -O ~/git/Devices/Router/GliNet/*.sh root@192.168.3.4:/root/Scripts/
+```
+
+After step 2 the router has its old address (192.168.3.4), password, WiFi and SSH keys again, and SSH is key-only again.
+
+**Test 2026-12-10** (without restoring): the archive of 2026-12-09 passed `gzip -t` and `tar t` (99 files), and all key files were in it. Unpacked in `/tmp` on the router and compared with the live files, the only differences were the changes made after 11:50 that day (auto-gate `/etc/config`, crontab cleanup, key-only SSH, deleted `.bak` files). The copy in the NAS zip `2026-12-09.zip` has the same md5.
+
 ## Crontab
 
 `crontab.txt` is a copy of the router's `/etc/crontabs/root` (updated 2026-12-09). Active jobs: `DashCam-Router-Pictures.sh` every 5 min, `DashCam-Router-Movie-RO.sh` every 10 min, `File-Count-SSH-Upload.sh` hourly (it also runs `Delete_10Days_Old_Files.sh`), and `sysupgrade -b /root/Backup/mudi-config.tar.gz` daily 11:50. `DashCam-Router-Movie.sh` and `DashCam-Router-Movie-Parking.sh` are kept as commented-out lines, to enable when needed. After editing the router's crontab, copy it here; to install this file on the router, copy it to `/etc/crontabs/root` and run `/etc/init.d/cron restart`.
