@@ -1,7 +1,7 @@
 #!/bin/bash
 # Version:      1.0
 # Date:         2026-10-10
-# Test Run:
+# Test Run:     2026-12-10 Mudi GL-E750
 # Developper:   Nenad(a)dragic(.)com
 
 echo '************************************'

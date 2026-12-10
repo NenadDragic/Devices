@@ -15,10 +15,13 @@ Run this script on the GL.iNet router to get a quick overview of the DashCam SD 
 
 ```shell
 #!/bin/bash
-# Version:      1.0
-# Date:         2026-10-10
-# Test Run:
+# Version:      1.1
+# Date:         2026-12-10
+# Test Run:     2026-12-10 Mudi GL-E750
 # Developper:   Nenad(a)dragic(.)com
+#
+# v1.1 (2026-12-10): Tæller kun filer (find -type f). Før talte ls -l | wc -l også
+#                    undermapperne med (Movie viste 2 for mapperne RO og Parking, selv om den var tom).
 
 files_count=0
 
