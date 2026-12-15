@@ -2,7 +2,7 @@
 
 Manages the NAS shares that the Ubuntu server `misc` mounts **read-only** over SMB for remote backup (IDrive and Jottacloud). Each Synology shared folder is its own SMB share with its own line in `/etc/fstab`, mounted by systemd-automount on first access and unmounted at shutdown. The script generates the fstab lines, creates the credentials file, and mounts, unmounts and checks the shares.
 
-[`Nas_Backup.sh`](Nas_Backup.md) and [`Jotta_Speedtest.sh`](Jotta_Speedtest.md) expect this script at `~/scripts/Nas_Mount.sh` on the server.
+[`Nas_Backup.sh`](Nas_Backup.md) and [`Jotta_Speedtest.sh`](Jotta_Speedtest.md) expect this script in the same folder as themselves, so all three are run from the git clone on the server: `~/git/Devices/Ubuntu Server/MISC/Backup-Remote/` (since 2026-12-15; before they were copies in `~/scripts/`).
 
 ---
 

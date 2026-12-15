@@ -27,14 +27,14 @@ Prerequisites:
 - **No sudo** (checked). The script uses `$HOME` for its state, for `Nas_Mount.sh` and for the IDrive profile; with `sudo`, `$HOME` becomes `/root` on Ubuntu and IDrive would run with root's profile.
 - **IDrive for Linux** installed in `/opt/IDriveForLinux` and configured for `misc`. Needed for `run`; `status` reports it as not installed if missing.
 - **`jotta-cli`** (Jottacloud CLI, from Jottacloud's own apt repository) with `jottad` running. Optional; only used by `status`.
-- `Nas_Mount.sh` at `~/scripts/Nas_Mount.sh` and the shares in `/etc/fstab`.
+- `Nas_Mount.sh` in the same folder as this script (since v1.1; before it was `~/scripts/Nas_Mount.sh`) and the shares in `/etc/fstab`.
 - `flock`, `findmnt` (`util-linux`), `pgrep` (`procps`), `shuf`, `timeout` (`coreutils`) – all part of a normal Ubuntu install.
 
 ### Configuration
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `MOUNT_SCRIPT` | `$HOME/scripts/Nas_Mount.sh` | Used by `status` |
+| `MOUNT_SCRIPT` | `Nas_Mount.sh` in the script's own folder (`readlink -f`) | Used by `status` |
 | `MOUNT_BASE` | `/mnt/nas` | Where the shares are mounted |
 | `IDRIVE_SHARES` | `DashCam Dragic NetBackup` | Shares checked before `run`. Must match IDrive's backup set (menu 1); it does not control it. |
 | `IDRIVE_BIN` | `/opt/IDriveForLinux/bin/idrive` | IDrive program |

@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
-# Version:      1.0
-# Date:         2026-10-01
+# Version:      1.1
+# Date:         2026-12-15
 # Test Run:
 # Developper:   Nenad(a)dragic(.)com
+#
+# v1.1 (2026-12-15): Køres fra git-klonen på misc; henviser til Nas_Mount.sh i samme mappe.
 
 # Jotta_Speedtest.sh — test af upload-hastighed til Jottacloud med ét NAS-share
 #
 # Kør som brugeren misc (IKKE med sudo), gerne i tmux:
 #   tmux new -s jottatest
-#   bash ~/scripts/Jotta_Speedtest.sh [minutter] [mappe]
+#   bash ~/git/Devices/"Ubuntu Server"/MISC/Backup-Remote/Jotta_Speedtest.sh [minutter] [mappe]
 #   Ctrl-b d                    frakobl – testen kører videre
 #   tmux attach -t jottatest    kobl på igen
 #
@@ -35,6 +37,7 @@ STOP=0
 ADDED_BY_US=0
 
 die() { echo "FEJL: $*" >&2; exit 1; }
+MOUNT_SCRIPT="$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/Nas_Mount.sh"   # samme mappe som dette script
 
 iface_for() {
   ip route get "$1" 2>/dev/null \
@@ -71,9 +74,9 @@ command -v jotta-cli >/dev/null 2>&1 || die "jotta-cli er ikke installeret."
 
 # Adgang til mappen udløser automount; derefter skal der ligge et cifs-mount
 timeout 15 stat -t -- "$SRC/." >/dev/null 2>&1 \
-  || die "$SRC svarer ikke eller kan ikke læses af $(id -un). Tjek: bash ~/scripts/Nas_Mount.sh status"
+  || die "$SRC svarer ikke eller kan ikke læses af $(id -un). Tjek: bash \"$MOUNT_SCRIPT\" status"
 timeout 10 findmnt -rn -M "$SRC" -t cifs >/dev/null 2>&1 \
-  || die "$SRC er ikke et monteret NAS-share. Tjek: bash ~/scripts/Nas_Mount.sh status"
+  || die "$SRC er ikke et monteret NAS-share. Tjek: bash \"$MOUNT_SCRIPT\" status"
 
 status_before="$(timeout 20 jotta-cli status 2>&1)" \
   || die "jottad svarer ikke. Start den med: run_jottad"

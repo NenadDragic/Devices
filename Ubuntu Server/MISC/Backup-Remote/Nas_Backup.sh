@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
-# Version:      1.0
-# Date:         2026-10-12
+# Version:      1.1
+# Date:         2026-12-15
 # Test Run:
 # Developper:   Nenad(a)dragic(.)com
+#
+# v1.1 (2026-12-15): Køres fra git-klonen på misc. Nas_Mount.sh findes i samme mappe som
+#                    dette script (før den faste sti ~/scripts/Nas_Mount.sh).
 
 # Nas_Backup.sh — backup af NAS-shares fra misc
 #   IDrive:     arkiv – slettede filer bliver liggende (kører efter 'run')
@@ -24,7 +27,7 @@
 set -uo pipefail
 
 # ── Konfiguration ───────────────────────────────────────────────────────────
-MOUNT_SCRIPT="$HOME/scripts/Nas_Mount.sh"
+MOUNT_SCRIPT="$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/Nas_Mount.sh"   # samme mappe som dette script
 MOUNT_BASE="/mnt/nas"
 IDRIVE_SHARES=(DashCam Dragic NetBackup)   # Skal svare til IDrives backup-sæt (menu 1) – styrer det ikke
 IDRIVE_BIN="/opt/IDriveForLinux/bin/idrive"
@@ -233,7 +236,7 @@ cmd_sample() {
 
   [[ $n =~ ^[1-9][0-9]*$ ]] || die "Antal skal være et helt tal, fx 3."
   src="$MOUNT_BASE/$share"
-  check_share "$share" || die "$src er ikke monteret read-only. Tjek: bash $MOUNT_SCRIPT status"
+  check_share "$share" || die "$src er ikke monteret read-only. Tjek: bash \"$MOUNT_SCRIPT\" status"
   mkdir -p -- "$STATE_DIR"
 
   echo "Vælger $n tilfældige filer i $src (uændret det seneste døgn) – kan tage tid over SMB ..."

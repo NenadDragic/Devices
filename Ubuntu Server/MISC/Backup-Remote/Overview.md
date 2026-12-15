@@ -2,6 +2,15 @@
 
 Scripts on the Ubuntu server `misc` that back up the Synology NAS to cloud services (IDrive and Jottacloud). The NAS shares are mounted read-only on `misc` and backed up from there. Each script has a matching `.md` file (same base name). On the server the scripts live in `~/scripts/` of the user `misc`.
 
+On `misc` the scripts run straight from the git clone (`git pull` updates them):
+
+```bash
+cd ~/git/Devices/"Ubuntu Server"/MISC/Backup-Remote
+bash Nas_Backup.sh status
+```
+
+Until 2026-12-15 they were copies in `~/scripts/` (Nas_Backup.sh and Jotta_Speedtest.sh looked for `~/scripts/Nas_Mount.sh`); v1.1 finds `Nas_Mount.sh` next to itself.
+
 ---
 
 | Script | Doc | Run as | Summary |

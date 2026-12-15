@@ -12,7 +12,7 @@ Run as the user `misc`, **not with `sudo`**, preferably in `tmux` because the te
 
 ```bash
 tmux new -s jottatest
-bash ~/scripts/Jotta_Speedtest.sh [minutes] [folder]
+bash ~/git/Devices/"Ubuntu Server"/MISC/Backup-Remote/Jotta_Speedtest.sh [minutes] [folder]
 # Ctrl-b d                   detach – the test keeps running
 # tmux attach -t jottatest   attach again
 ```
