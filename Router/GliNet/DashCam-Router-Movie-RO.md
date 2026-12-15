@@ -20,7 +20,7 @@ Intended to run periodically (e.g. via cron) on the GL.iNet router to pull prote
 #!/bin/bash
 # Version:      1.2
 # Date:         2026-12-15
-# Test Run:
+# Test Run:     2026-12-15 Mudi GL-E750
 # Developper:   Nenad(a)dragic(.)com
 
 # === Konfiguration ===
