@@ -1,7 +1,7 @@
 #!/bin/bash
 # Version:      1.1
 # Date:         2026-11-13
-# Test Run:
+# Test Run:     2026-12-15 Mudi GL-E750
 # Developper:   Nenad(a)dragic(.)com
 
 # === Konfiguration ===
