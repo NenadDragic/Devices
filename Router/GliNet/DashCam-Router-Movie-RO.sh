@@ -1,7 +1,7 @@
 #!/bin/bash
-# Version:      1.1
-# Date:         2026-12-10
-# Test Run:     2026-12-10 Mudi GL-E750
+# Version:      1.2
+# Date:         2026-12-15
+# Test Run:
 # Developper:   Nenad(a)dragic(.)com
 
 # === Konfiguration ===
@@ -20,6 +20,9 @@ download_dir="/mnt/sda1/DCIM/Movie/RO" # Sørg for, at denne mappe findes!
 # Sti til PID-filen. Bruges til at sikre, at kun én instans af scriptet kører.
 # VIGTIGT: Brug et unikt navn for dette video-script for at undgå konflikt med foto-scriptet.
 pid_file="/var/run/DashCam-Router-Videos-RO.pid"   # egen fil: DashCam-Router-Movie.sh bruger ...Videos.pid
+# Filnavne der hentes (ERE). Bruges ens uanset om port 21 er åben,
+# så ingen filer springes over (tidligere brugte den ene gren et andet mønster).
+file_pattern='[0-9]+_[0-9]+_[0-9]+_[RIF]\.MP4'
 # Scriptets eget filnavn (til brug i PID-tjek)
 script_filename=$(basename "$0")
 # === Konfiguration Slut ===
@@ -168,56 +171,36 @@ download_files() {
     echo "Download-loop afsluttet."
 }
 
-# Tjek om port 21 er åben
+# Tjek om port 21 er åben - kun informativt; filerne hentes via HTTP uanset resultatet.
 # Bemærk: nmap skal være installeret på systemet (se System/Install.sh).
-echo "Kontrollerer om port 21 (FTP) er åben på $target_ip..."
+if command -v nmap >/dev/null 2>&1; then
+    echo "Kontrollerer om port 21 (FTP) er åben på $target_ip..."
     if nmap -PN -p 21 "$target_ip" | grep -q "21/tcp open"; then # -PN for at undgå host discovery hvis ICMP er blokeret
-        echo "Port 21 er åben på $target_ip. Fortsætter med at hente MP4 filer via HTTP."
-
-        echo "Forsøger at hente filliste fra: $html_url"
-
-        # Hent HTML-indholdet og udtræk MP4-filnavne
-        mp4_files=$(wget -qO- "$html_url" | \
-                    grep -oE "href=\"${video_path}/[0-9]+_[0-9]+_[0-9]+_[RIF]\.MP4\"" | \
-                    sed -E "s|href=\"${video_path}/(.*)\"|\1|")
-
-        # Tjek om der blev fundet nogen filnavne
-        if [[ -z "$mp4_files" ]]; then
-            echo "Ingen MP4-filer fundet på siden, eller siden/filnavne kunne ikke udtrækkes korrekt."
-        else
-            echo "Fundne MP4-filer:"
-            echo "$mp4_files"
-            echo "---"
-            echo "Starter download til: $download_dir"
-
-            download_files "$mp4_files"
-        fi
+        echo "Port 21 er åben på $target_ip."
     else
-        echo "Port 21 er ikke åben på $target_ip. Selvom dette script downloader via HTTP, indikerer dette, at FTP-adgang (hvis relevant for andre formål) muligvis ikke er tilgængelig."
-        # Du kan vælge at afslutte scriptet her, hvis åben port 21 er et krav for at fortsætte,
-        # selvom download sker via HTTP.
-        # echo "Afslutter scriptet da port 21 ikke er åben."
-        # exit 1
-        echo "Fortsætter alligevel med HTTP download, da port 21 tjek kun var informativt for dette script."
-        # Hvis du vil have scriptet til at fejle hvis port 21 ikke er åben, fjern kommenteringen ovenfor og nedenstående filliste hentning.
-        # For nu, gentager vi logikken for fillistehentning, hvis port 21 tjekket ikke skal stoppe HTTP download.
-        # Dette er lidt redundant, overvej at strukturere if/else anderledes hvis port 21 er kritisk.
-        # For nu antager jeg, at download skal forsøges uanset port 21 status, men med en advarsel.
-
-        echo "Forsøger at hente filliste fra: $html_url (uafhængigt af port 21 status)"
-        mp4_files=$(wget -qO- "$html_url" | \
-                    grep -oE "href=\"${video_path}/[0-9]+_[0-9]+_[0-9]+_[RF]\.MP4\"" | \
-                    sed -E "s|href=\"${video_path}/(.*)\"|\1|")
-        if [[ -z "$mp4_files" ]]; then
-            echo "Ingen MP4-filer fundet på siden, eller siden/filnavne kunne ikke udtrækkes korrekt."
-        else
-            echo "Fundne MP4-filer:"
-            echo "$mp4_files"
-            echo "---"
-            echo "Starter download til: $download_dir"
-            download_files "$mp4_files"
-        fi
+        echo "Port 21 er ikke åben på $target_ip. Fortsætter alligevel med HTTP download (tjekket er kun informativt)."
     fi
+else
+    echo "Advarsel: 'nmap' blev ikke fundet. Springer port 21-tjek over og fortsætter med HTTP download."
+fi
+
+echo "Forsøger at hente filliste fra: $html_url"
+
+# Hent HTML-indholdet og udtræk MP4-filnavne
+mp4_files=$(wget -qO- "$html_url" | \
+            grep -oE "href=\"${video_path}/${file_pattern}\"" | \
+            sed -E "s|href=\"${video_path}/(.*)\"|\1|")
+
+# Tjek om der blev fundet nogen filnavne
+if [[ -z "$mp4_files" ]]; then
+    echo "Ingen MP4-filer fundet på siden, eller siden/filnavne kunne ikke udtrækkes korrekt."
+else
+    echo "Fundne MP4-filer:"
+    echo "$mp4_files"
+    echo "---"
+    echo "Starter download til: $download_dir"
+    download_files "$mp4_files"
+fi
 
 echo "Script arbejde udført. Forbereder normal afslutning."
 # Den sidste "Script afsluttet: $(date)" vil blive håndteret af EXIT trap'en.

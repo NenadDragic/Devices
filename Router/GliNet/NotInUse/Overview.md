@@ -8,8 +8,8 @@ An index of the scripts in this folder and their documentation. Each script has 
 
 | Script | Doc | Summary |
 | --- | --- | --- |
-| `DashCam-Router-Movie.sh` | [DashCam-Router-Movie.md](DashCam-Router-Movie.md) | Downloads the files directly in the DashCam's `/DCIM/Movie` listing (not those in the `RO`/`Parking` subfolders), using a `ps`-grep duplicate-run check rather than the PID-file lock of the active `DashCam-Router-Movie-RO.sh`. |
-| `DashCam-Router-Movie-Parking.sh` | [DashCam-Router-Movie-Parking.md](DashCam-Router-Movie-Parking.md) | Downloads from the DashCam's `/DCIM/Movie/Parking` listing, using a `ps`-grep duplicate-run check rather than the PID-file lock of the active `DashCam-Router-Movie-RO.sh`. |
+| `DashCam-Router-Movie.sh` | [DashCam-Router-Movie.md](DashCam-Router-Movie.md) | Downloads the files directly in the DashCam's `/DCIM/Movie` listing (not those in the `RO`/`Parking` subfolders), with the same PID-file lock and `.dashcam-part` download as the active `DashCam-Router-Movie-RO.sh`. Turned on by `AllRecordingsEnable.sh`. |
+| `DashCam-Router-Movie-Parking.sh` | [DashCam-Router-Movie-Parking.md](DashCam-Router-Movie-Parking.md) | Downloads the parking recordings from the DashCam's `/DCIM/Movie/Parking` listing, with the same PID-file lock and `.dashcam-part` download as the active `DashCam-Router-Movie-RO.sh`. Turned on by `AllRecordingsEnable.sh`. |
 
 ## Upload to NAS
 
