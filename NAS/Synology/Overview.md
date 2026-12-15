@@ -19,7 +19,7 @@ An index of the scripts in this folder and their documentation. Each script has 
 | --- | --- | --- |
 | `Oprydning - Find.sh` | [Oprydning - Find.md](Oprydning%20-%20Find.md) | Runs `/volume1/root-scripts/Oprydning.sh` with `MODE=find`: one scan of `/volume1/Dragic` that reports `.bak`, `.tmp`, `Thumbs.db`, `~` files, CORRUPT/INVALID files and names with double spaces, and shows disk usage. Changes nothing. Replaces the separate Find scripts, now in `Old/`. |
 | `Oprydning - Delete.sh` | [Oprydning - Delete.md](Oprydning%20-%20Delete.md) | Runs the same `Oprydning.sh` with `MODE=clean`: deletes `.bak`, `.tmp`, `Thumbs.db` and `~` files older than 24 hours and collapses double spaces in names (regardless of age). Replaces the separate Delete scripts, now in `Old/`. |
-| `Oprydning - DashCam.sh` | [Oprydning - DashCam.md](Oprydning%20-%20DashCam.md) | Weekly DashCam job: deletes files older than 30 days, shows file counts and sizes per folder, and prints the router reports from the last 7 days. Replaces six DashCam jobs, now in `Old/`. |
+| `Oprydning - DashCam.sh` | [Oprydning - DashCam.md](Oprydning%20-%20DashCam.md) | Weekly DashCam job: deletes files older than 30 days, shows file counts and sizes per folder, and shows the hours the DashCam was on and what the router deleted in the last 7 days. Replaces six DashCam jobs, now in `Old/`. |
 
 ---
 
