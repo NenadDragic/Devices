@@ -10,6 +10,6 @@ GMCMAP_GID=DIT_GID
 
 # Valgfrit (standardværdier):
 # GMCMAP_URL=http://www.gmcmap.com/log2.asp
-# GMCMAP_INTERVAL=60        # sekunder mellem forsøg
+# GMCMAP_INTERVAL=300       # sekunder mellem afsendelser (gmcmap gemmer højst 1 pr. 5 min)
 # GMCMAP_MAX_AGE_MIN=5      # ældre målinger sendes ikke
 # GMCMAP_AVG_MINUTES=60     # ACPM = gennemsnit over så mange minutter

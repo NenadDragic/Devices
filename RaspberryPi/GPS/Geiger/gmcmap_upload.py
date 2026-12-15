@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-# Version:      1.0
+# Version:      1.1
 # Date:         2026-12-15
-# Test Run:
+# Test Run:     2026-12-15 rpi-debs-gps
 # Developper:   Nenad(a)dragic(.)com
 """
 gmcmap_upload.py - sender Geiger-målingerne fra GPS-Pi'en til GQ's kort
-www.gmcmap.com (log2.asp) én gang i minuttet. Kører som systemd-service
+www.gmcmap.com (log2.asp) hvert 5. minut (v1.1; gmcmap gemmer højst én måling
+pr. 5 minutter - hyppigere afsendelser bliver accepteret, men ikke gemt). Kører som systemd-service
 (gmcmap-upload.service).
 
 Scriptet rører IKKE tælleren. geiger_monitor.py (cron hvert minut) er den
@@ -46,7 +47,7 @@ CONFIG = os.path.expanduser("~/.config/geiger/gmcmap.conf")
 GEIGER_CONFIG = os.path.expanduser("~/.config/geiger/geiger.conf")
 DEFAULTS = {
     "GMCMAP_URL": "http://www.gmcmap.com/log2.asp",
-    "GMCMAP_INTERVAL": "60",       # sekunder mellem forsøg
+    "GMCMAP_INTERVAL": "300",      # sekunder mellem afsendelser (gmcmap gemmer højst 1 pr. 5 min)
     "GMCMAP_MAX_AGE_MIN": "5",     # ældre målinger sendes ikke
     "GMCMAP_AVG_MINUTES": "60",    # ACPM = gennemsnit over så mange minutter
 }
@@ -175,10 +176,11 @@ def main():
     log(f"start: sender til {cfg['GMCMAP_URL']} hvert {interval}. sekund fra {cfg['DATA_DIR']}/csv")
     last = None
     while True:
-        if interval == 60:
-            # Vågn 20 sekunder efter hvert hele minut: geiger_monitor.py (cron hh:mm:00) er så færdig.
-            wait = (20 - time.time() % 60) % 60
-            time.sleep(wait if wait > 1 else wait + 60)
+        if interval % 60 == 0:
+            # Vågn 20 sekunder efter et helt minut, der går op i intervallet (fx 10:05:20, 10:10:20):
+            # geiger_monitor.py (cron hh:mm:00) har så skrevet sin række.
+            wait = (20 - time.time() % interval) % interval
+            time.sleep(wait if wait > 1 else wait + interval)
         else:
             time.sleep(interval)
         try:

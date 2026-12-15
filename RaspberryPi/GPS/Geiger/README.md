@@ -20,7 +20,7 @@ Radiation monitoring on the Raspberry Pi `rpi-debs-gps` with a **GQ GMC-800** Ge
 | File | Doc | What |
 | --- | --- | --- |
 | `geiger_monitor.py` | [geiger_monitor.md](geiger_monitor.md) | The job: reads the counter, logs, writes `index.html`, uploads and mails. Run from cron every minute. |
-| `gmcmap_upload.py` | [gmcmap_upload.md](gmcmap_upload.md) | Sends the newest reading (CPM, 1-hour average, µSv/h) to the public map www.gmcmap.com once a minute. Runs as `gmcmap-upload.service`; reads the CSV and never touches the counter. |
+| `gmcmap_upload.py` | [gmcmap_upload.md](gmcmap_upload.md) | Sends the newest reading (CPM, 1-hour average, µSv/h) to the public map www.gmcmap.com every 5 minutes. Runs as `gmcmap-upload.service`; reads the CSV and never touches the counter. |
 | `gmcmap-upload.service` | [gmcmap_upload.md](gmcmap_upload.md) | systemd unit for `gmcmap_upload.py` (user `admina`, restarts on failure). |
 | `setup-geiger.sh` | [setup-geiger.md](setup-geiger.md) | Creates the data, config and log folders and copies the templates. Safe to run again; never overwrites. |
 | `geiger.conf.example` | – | Template for `~/.config/geiger/geiger.conf`: device, thresholds, upload intervals, mail recipient. |

@@ -1,6 +1,6 @@
 # gmcmap_upload.py
 
-Sends the Geiger readings from the GPS Pi to GQ's public radiation map [www.gmcmap.com](http://www.gmcmap.com) once a minute. Runs as the systemd service `gmcmap-upload.service` as user `admina`.
+Sends the Geiger readings from the GPS Pi to GQ's public radiation map [www.gmcmap.com](http://www.gmcmap.com) every 5 minutes. Runs as the systemd service `gmcmap-upload.service` as user `admina`.
 
 ## Why it reads the CSV and not the counter
 
@@ -22,7 +22,7 @@ gmcmap.com answers `OK.ERR0.` on success. Any other answer (for example a wrong 
 
 Nothing is sent when there is no new reading, or when the newest one is older than `GMCMAP_MAX_AGE_MIN` (5) minutes. If the counter or the cron job stops, the map shows the counter as offline instead of repeating an old value. Rows without a reading (`ingen data`) are skipped. A failed request is retried on the next minute.
 
-The loop wakes 20 seconds past every minute, after the cron job (`hh:mm:00`) has written its row.
+The loop wakes 20 seconds past every 5th minute (10:05:20, 10:10:20 ...), after the cron job (`hh:mm:00`) has written its row. gmcmap.com stores at most one reading per 5 minutes: more frequent uploads are answered `OK.ERR0` but not stored (seen 2026-12-15 with 1-minute uploads), so v1.1 sends every 300 seconds by default.
 
 ## Setup on the GPS Pi
 
@@ -54,7 +54,7 @@ The service only logs its start, errors and refused uploads. To log every upload
 | `GMCMAP_AID` | – (required) | gmcmap.com User Account ID, digits only |
 | `GMCMAP_GID` | – (required) | gmcmap.com Geiger Counter ID, digits only |
 | `GMCMAP_URL` | `http://www.gmcmap.com/log2.asp` | Upload address |
-| `GMCMAP_INTERVAL` | `60` | Seconds between attempts |
+| `GMCMAP_INTERVAL` | `300` | Seconds between uploads; a multiple of 60 aligns to the clock |
 | `GMCMAP_MAX_AGE_MIN` | `5` | Older readings are not sent |
 | `GMCMAP_AVG_MINUTES` | `60` | Window for `ACPM` |
 
