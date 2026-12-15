@@ -6,7 +6,7 @@ Makes one zip file per subfolder of a folder, named after the subfolder, tests i
 /volume1/NetBackup/Muddi-E750/2026-11-29/   ->   /volume1/NetBackup/Muddi-E750/2026-11-29.zip
 ```
 
-This is the file that lives at `/volume1/root-scripts/Zip-Folders.sh` on the NAS. It is called by [`../Zip Muddi-E750.sh`](../Zip%20Muddi-E750.md), the DSM task command. (The comment at the top of the script still calls it `zip-mapper.sh`, its working name.)
+This is the file that lives at `/volume1/root-scripts/Zip-Folders.sh` on the NAS. It is called by [`../Zip Muddi-E750.sh`](../Zip%20Muddi-E750.md), the DSM task command.
 
 ---
 

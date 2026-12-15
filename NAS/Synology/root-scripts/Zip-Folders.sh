@@ -1,6 +1,10 @@
 #!/bin/bash
+# Version:      1.0
+# Date:         2026-12-09
+# Test Run:
+# Developper:   Nenad(a)dragic(.)com
 #
-# zip-mapper.sh - laver én zip-fil pr. undermappe. Zip-filen får mappens navn.
+# Zip-Folders.sh - laver én zip-fil pr. undermappe. Zip-filen får mappens navn.
 #
 #   /volume1/NetBackup/Muddi-E750/2026-11-29/  ->  /volume1/NetBackup/Muddi-E750/2026-11-29.zip
 #
