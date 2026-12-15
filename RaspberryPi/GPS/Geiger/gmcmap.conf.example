@@ -1,0 +1,15 @@
+# gmcmap.conf - konto-id'er til www.gmcmap.com (bruges af gmcmap_upload.py)
+#
+#   cp gmcmap.conf.example ~/.config/geiger/gmcmap.conf
+#   chmod 600 ~/.config/geiger/gmcmap.conf
+#
+# AID = User Account ID, GID = Geiger Counter ID. Begge står på gmcmap.com,
+# når du er logget ind (My Geiger Counters). Kun cifre. Læg ALDRIG filen i git.
+GMCMAP_AID=DIT_AID
+GMCMAP_GID=DIT_GID
+
+# Valgfrit (standardværdier):
+# GMCMAP_URL=http://www.gmcmap.com/log2.asp
+# GMCMAP_INTERVAL=60        # sekunder mellem forsøg
+# GMCMAP_MAX_AGE_MIN=5      # ældre målinger sendes ikke
+# GMCMAP_AVG_MINUTES=60     # ACPM = gennemsnit over så mange minutter

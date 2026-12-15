@@ -20,9 +20,12 @@ Radiation monitoring on the Raspberry Pi `rpi-debs-gps` with a **GQ GMC-800** Ge
 | File | Doc | What |
 | --- | --- | --- |
 | `geiger_monitor.py` | [geiger_monitor.md](geiger_monitor.md) | The job: reads the counter, logs, writes `index.html`, uploads and mails. Run from cron every minute. |
+| `gmcmap_upload.py` | [gmcmap_upload.md](gmcmap_upload.md) | Sends the newest reading (CPM, 1-hour average, µSv/h) to the public map www.gmcmap.com once a minute. Runs as `gmcmap-upload.service`; reads the CSV and never touches the counter. |
+| `gmcmap-upload.service` | [gmcmap_upload.md](gmcmap_upload.md) | systemd unit for `gmcmap_upload.py` (user `admina`, restarts on failure). |
 | `setup-geiger.sh` | [setup-geiger.md](setup-geiger.md) | Creates the data, config and log folders and copies the templates. Safe to run again; never overwrites. |
 | `geiger.conf.example` | – | Template for `~/.config/geiger/geiger.conf`: device, thresholds, upload intervals, mail recipient. |
 | `ftp-upload.conf.example` | – | Template for the FTP access file `~/.config/ftp-upload/geiger.conf` (account `geiger@dragic.com`). |
+| `gmcmap.conf.example` | – | Template for `~/.config/geiger/gmcmap.conf`: gmcmap.com account id (AID) and counter id (GID). |
 | `msmtprc.example` | – | Template for `~/.msmtprc` (Gmail SMTP with app password) used for alarm mails. |
 
 ## Layout on the Pi
@@ -32,9 +35,10 @@ Radiation monitoring on the Raspberry Pi `rpi-debs-gps` with a **GQ GMC-800** Ge
 | Code (this folder) | `/home/admina/git/Devices/RaspberryPi/GPS/Geiger/` |
 | Data: daily CSV, HTML page | `/home/admina/Geiger/csv/`, `/home/admina/Geiger/html/` |
 | Settings (not in Git: contains the mail address) | `/home/admina/.config/geiger/geiger.conf`, mode 600 |
+| gmcmap.com ids (not in Git) | `/home/admina/.config/geiger/gmcmap.conf`, mode 600 |
 | FTP access (not in Git) | `/home/admina/.config/ftp-upload/geiger.conf`, mode 600 |
 | Alarm state | `/home/admina/Geiger/state.json` |
-| Logs | `/var/log/geiger/geiger.log` (folder owned by `admina`) |
+| Logs | `/var/log/geiger/geiger.log` (folder owned by `admina`); gmcmap upload: `journalctl -u gmcmap-upload` |
 
 ## Crontab (admina)
 
