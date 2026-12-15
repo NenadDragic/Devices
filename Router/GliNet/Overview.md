@@ -9,6 +9,8 @@ An index of the scripts in this folder and their documentation. Each script has 
 | Script | Doc | Summary |
 | --- | --- | --- |
 | `DashCam-Router-Movie-RO.sh` | [DashCam-Router-Movie-RO.md](DashCam-Router-Movie-RO.md) | Downloads new "RO" (protected/locked) DashCam video files from the DashCam's web-exposed `/DCIM/Movie/RO` folder to local storage, using a PID file to prevent overlapping runs. |
+| `DashCam-Router-Movie.sh` | [DashCam-Router-Movie.md](DashCam-Router-Movie.md) | Off by default (turned on with `AllRecordingsEnable.sh`). Downloads the files directly in the DashCam's `/DCIM/Movie` listing (not those in the `RO`/`Parking` subfolders), with the same PID-file lock and `.dashcam-part` download as `DashCam-Router-Movie-RO.sh`. |
+| `DashCam-Router-Movie-Parking.sh` | [DashCam-Router-Movie-Parking.md](DashCam-Router-Movie-Parking.md) | Off by default (turned on with `AllRecordingsEnable.sh`). Downloads the parking recordings from the DashCam's `/DCIM/Movie/Parking` listing, with the same PID-file lock and `.dashcam-part` download as `DashCam-Router-Movie-RO.sh`. |
 | `DashCam-Router-Pictures.sh` | [DashCam-Router-Pictures.md](DashCam-Router-Pictures.md) | Downloads new photo files from the DashCam's web-exposed `/DCIM/Photo` folder to local storage, using a PID file to prevent overlapping runs. |
 
 Uploading to the NAS is not done from the router: Admin pulls the photos, movies and `/root` (`RaspberryPi/Admin/Router/`). The old upload scripts `Backup.sh`, `Router-NAS-Movie-RO.sh` and `Router-NAS-Pictures.sh` were moved to [`NotInUse/`](NotInUse/Overview.md) on 2026-12-10.

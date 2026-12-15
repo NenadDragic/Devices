@@ -1,19 +1,19 @@
-# DashCam Router Movie Download (Not In Use) - DashCam-Router-Movie.sh
+# DashCam Router Movie Parking Download - DashCam-Router-Movie-Parking.sh
 
-**Not currently in use** — downloads new video files from the DashCam's (`192.168.1.254`) web-exposed `/DCIM/Movie` listing to `/mnt/sda1/DCIM/Movie` on the router's SD card. Not in the normal crontab: [`../AllRecordingsEnable.sh`](../AllRecordingsEnable.md) uncomments its cron line (every 5 minutes) when all recordings are wanted, and [`../AllRecordingsDisable.sh`](../AllRecordingsDisable.md) turns it off again. Built on the same structure as the active [`../DashCam-Router-Movie-RO.sh`](../DashCam-Router-Movie-RO.md).
+**Off by default** — downloads new video files from the DashCam's (`192.168.1.254`) web-exposed `/DCIM/Movie/Parking` listing to `/mnt/sda1/DCIM/Movie/Parking` on the router's SD card. Not in the normal crontab: [`AllRecordingsEnable.sh`](AllRecordingsEnable.md) uncomments its cron line (every 5 minutes) when all recordings are wanted, and [`AllRecordingsDisable.sh`](AllRecordingsDisable.md) turns it off again. Built on the same structure as the active [`DashCam-Router-Movie-RO.sh`](DashCam-Router-Movie-RO.md).
 
 ## How it works
 
 1. Sets up `EXIT`/`SIGTERM`/`SIGINT` traps that always remove the PID file.
-2. Uses the PID file `/var/run/DashCam-Router-Videos.pid` to make sure only one instance runs; a stale PID file (process gone, or PID reused by another program) is removed.
-3. Creates `/mnt/sda1/DCIM/Movie` and the temporary folder `/mnt/sda1/.dashcam-part/Movie`, and empties the temporary folder (leftovers from a run that was cut off).
+2. Uses the PID file `/var/run/DashCam-Router-Videos-Parking.pid` to make sure only one instance runs; a stale PID file (process gone, or PID reused by another program) is removed.
+3. Creates `/mnt/sda1/DCIM/Movie/Parking` and the temporary folder `/mnt/sda1/.dashcam-part/Movie-Parking`, and empties the temporary folder (leftovers from a run that was cut off).
 4. Checks port 21 on the DashCam with `nmap` — informational only; if `nmap` is missing the check is skipped. The download runs either way.
-5. Fetches the HTML listing and extracts the filenames matching `file_pattern`: `<date>_<time>_<n>_[RIF].MP4` directly in `/DCIM/Movie` (not the files in the `RO`/`Parking` subfolders). The same pattern is used whatever the port check said.
-6. Downloads each file that is not already in `/mnt/sda1/DCIM/Movie` into the temporary folder, and moves it into place only when `wget` succeeded and the file is non-empty. A failed file is deleted and retried on the next run.
+5. Fetches the HTML listing and extracts the filenames matching `file_pattern`: `<date>_<time>_<n>_P[RIF].MP4` (parking recordings). The same pattern is used whatever the port check said.
+6. Downloads each file that is not already in `/mnt/sda1/DCIM/Movie/Parking` into the temporary folder, and moves it into place only when `wget` succeeded and the file is non-empty. A failed file is deleted and retried on the next run.
 
 ## Changes
 
-- **1.1 (2026-12-15):** Git brought up to date with the version that was on the router (PID file, traps, Danish messages; the 1.0 version used a `ps | grep` check), and two bugs fixed: the branch used when port 21 was closed or `nmap` was missing had a different filename pattern (`[RF]`), which skipped files — for Parking it matched no files at all; and files were downloaded straight into `DCIM`, so an interrupted download left a half file that was never fetched again. Now one shared `file_pattern` and the `.dashcam-part` download from `DashCam-Router-Movie-RO.sh`. Not yet run on the router.
+- **1.1 (2026-12-15):** Git brought up to date with the version that was on the router (PID file, traps, Danish messages; the 1.0 version used a `ps | grep` check), and two bugs fixed: the branch used when port 21 was closed or `nmap` was missing had a different filename pattern (`[RF]`), which skipped files — for Parking it matched no files at all; and files were downloaded straight into `DCIM`, so an interrupted download left a half file that was never fetched again. Now one shared `file_pattern` and the `.dashcam-part` download from `DashCam-Router-Movie-RO.sh`. Moved from `NotInUse/` to `GliNet/` on 2026-12-15 so the folder matches `/root/Scripts` on the router.
 - **1.0 (2024-01-02):** First version.
 
 ```shell
@@ -28,20 +28,20 @@
 target_ip="192.168.1.254"
 
 # Basis URL-sti til videoerne på enheden
-video_path="/DCIM/Movie"
+video_path="/DCIM/Movie/Parking"
 
 # Fuld URL til HTML-siden, der lister videoerne
 html_url="http://${target_ip}${video_path}"
 
 # Lokal mappe, hvor videoerne skal gemmes
-download_dir="/mnt/sda1/DCIM/Movie" # Sørg for, at denne mappe findes!
+download_dir="/mnt/sda1/DCIM/Movie/Parking" # Sørg for, at denne mappe findes!
 
 # Sti til PID-filen. Bruges til at sikre, at kun én instans af scriptet kører.
 # VIGTIGT: Brug et unikt navn for dette video-script for at undgå konflikt med foto-scriptet.
-pid_file="/var/run/DashCam-Router-Videos.pid"   # egen fil, så den ikke konflikter med de andre DashCam-scripts
+pid_file="/var/run/DashCam-Router-Videos-Parking.pid"   # egen fil, så den ikke konflikter med de andre DashCam-scripts
 # Filnavne der hentes (ERE). Bruges ens uanset om port 21 er åben,
 # så ingen filer springes over (tidligere brugte den ene gren et andet mønster).
-file_pattern='[0-9]+_[0-9]+_[0-9]+_[RIF]\.MP4'
+file_pattern='[0-9]+_[0-9]+_[0-9]+_[P]+[RIF]\.MP4'
 # Scriptets eget filnavn (til brug i PID-tjek)
 script_filename=$(basename "$0")
 # === Konfiguration Slut ===
@@ -157,7 +157,7 @@ fi
 
 # Midlertidig mappe til igangværende downloads. Ligger på samme SD-kort som $download_dir
 # (så mv er en ren omdøbning), men UDEN FOR DCIM, så halve filer aldrig sendes til NAS'en.
-part_dir="/mnt/sda1/.dashcam-part/Movie"
+part_dir="/mnt/sda1/.dashcam-part/Movie-Parking"
 mkdir -p "$part_dir"
 if [ $? -ne 0 ]; then
     echo "Fejl: Kunne ikke oprette den midlertidige mappe '$part_dir'. Afslutter."
