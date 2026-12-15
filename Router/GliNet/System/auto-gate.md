@@ -2,7 +2,7 @@
 
 Restricts the SSH key `admina@admin-auto-202609` (on `rpi-debs-admin`) to read-only `rsync` pulls from the router. Admin's copy jobs (`RaspberryPi/Admin/Router/*.sh`) use this key; nothing else can be done with it.
 
-Lives on the router as `/etc/dropbear/auto-gate.sh` (root, mode `700`) and is listed in `/etc/sysupgrade.conf`, so it survives a firmware upgrade and is included in the daily `sysupgrade -b` backup. This copy is identical to the router's (2026-12-09).
+Lives on the router as `/etc/dropbear/auto-gate.sh` (root, mode `700`) and is listed in `/etc/sysupgrade.conf`, so it survives a firmware upgrade and is included in the daily `sysupgrade -b` backup. This copy is identical to the router's (2026-12-15).
 
 ## How it is hooked in
 
@@ -43,6 +43,11 @@ Test from Admin that an allowed path works and a forbidden one is refused, e.g. 
 
 ```sh
 #!/bin/sh
+# Version:      1.0
+# Date:         2026-12-15
+# Test Run:
+# Developper:   Nenad(a)dragic(.)com
+
 # auto-gate: eneste indgang for admina@admin-auto-202609 (admin -> mudi, rsync-pull).
 # Kaldes via command= i /etc/dropbear/authorized_keys. Afvisninger: logread | grep auto-gate
 deny() { logger -p authpriv.warn -t auto-gate "AFVIST ($1) fra ${ip:-?}: $SSH_ORIGINAL_COMMAND"; exit 1; }

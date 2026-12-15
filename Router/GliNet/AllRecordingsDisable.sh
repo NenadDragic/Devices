@@ -1,4 +1,8 @@
 #!/bin/sh
+# Version:      1.0
+# Date:         2026-12-15
+# Test Run:
+# Developper:   Nenad(a)dragic(.)com
 
 # Stien til crontab filen på OpenWrt
 CRON_FILE="/etc/crontabs/root"

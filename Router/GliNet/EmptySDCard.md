@@ -16,6 +16,10 @@ sh /root/Scripts/EmptySDCard.sh
 
 ```shell
 #!/bin/sh
+# Version:      1.0
+# Date:         2026-12-15
+# Test Run:
+# Developper:   Nenad(a)dragic(.)com
 
 # Stien til dit SD-kort
 BASE_PATH="/mnt/sda1/DCIM"

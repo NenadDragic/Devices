@@ -1,4 +1,9 @@
 #!/bin/sh
+# Version:      1.0
+# Date:         2026-12-15
+# Test Run:
+# Developper:   Nenad(a)dragic(.)com
+
 # auto-gate: eneste indgang for admina@admin-auto-202609 (admin -> mudi, rsync-pull).
 # Kaldes via command= i /etc/dropbear/authorized_keys. Afvisninger: logread | grep auto-gate
 deny() { logger -p authpriv.warn -t auto-gate "AFVIST ($1) fra ${ip:-?}: $SSH_ORIGINAL_COMMAND"; exit 1; }
