@@ -1,0 +1,19 @@
+[Unit]
+Description=Natligt tjek af IDrive-backuppen (find-optælling mod IDrives logs)
+Wants=network-online.target
+After=network-online.target remote-fs.target
+
+[Service]
+Type=oneshot
+# Samme bruger som IDrive-profilen
+User=misc
+Group=misc
+# Kører scriptet direkte fra git-klonen på misc, så 'git pull' opdaterer det
+ExecStart=/usr/bin/bash "/home/misc/git/Devices/Ubuntu Server/MISC/Backup-Remote/Idrive_Check.sh"
+# Lokale indstillinger uden for git, fx MAIL_TO=... (filen er valgfri)
+EnvironmentFile=-/etc/default/idrive-check
+StateDirectory=idrive-check
+Nice=10
+IOSchedulingClass=idle
+# Venter op til 6 timer, hvis natkørslen stadig kører, plus selve optællingen
+TimeoutStartSec=8h
