@@ -95,7 +95,7 @@ For each folder in the backup set (from the log header, `[Directories]`/`[Files]
 - Triggers the automount with `ls` and checks with `findmnt` that the folder is really mounted.
 - Runs one `find` with the same excludes as IDrive: user and propagated excludes (full paths as `-path`, partial names as `-path '*name*'`) and hidden files if IDrive excludes them.
 - Counts regular files with ctime ≤ the run's start time. Files changed after the start are left out, so files added during the day do not cause false alarms.
-- Shows IDrive's own per-folder number from `traceLog.txt` (`sync files under dir '…': N`) next to the `find` count, if the trace log is readable. That line is what showed the 2026-12-18 fault.
+- Shows IDrive's own per-folder number from `traceLog.txt` (`sync files under dir '…': N`) next to the `find` count, if the trace log is readable. **Treat it as a hint, not a count.** It is written at the start of a run, before new files are found and uploaded, and what it counts is not known. For `NetBackup` it matched the 2026-12-18 fault exactly (15 vs 167 files). For `DashCam` it stayed at 126 on the evening of 2026-12-18, while the same run found and uploaded three new files.
 
 `find` count − IDrive count > `TOLERANCE` is an alarm. IDrive counting more than `find` (by more than `TOLERANCE`) is a warning – usually an exclude that was not read correctly.
 
@@ -120,8 +120,9 @@ The same `find` collects files with ctime between the previous and the latest sc
 - **Finding:** from the scheduled run at 00:01 on 2026-12-18 at the latest, IDrive (3.17.3) no longer scanned `NetBackup/Log/` and `NetBackup/lap-debd-daily-lap/`. `traceLog.txt` said `sync files under dir '/mnt/nas/NetBackup': 15` while the folder held 167 files (148 in `Log`, 4 in `lap-debd-daily-lap`). `find` counted 429,789 files in the backup set, IDrive 429,635. New files in those two folders were never uploaded. The last upload from `NetBackup` was on 2026-12-14.
 - **Fix:** `/mnt/nas/NetBackup/` was removed from the backup set (`idrive -e`), saved, and added again. The next run considered 429,789 files and uploaded the six missing files, including `2026-12-17.gz`.
 - **Cause:** unknown. Ruled out by tests: permissions, the mount (all shares mounted the same way), file size and the file's timestamp (a `touch` did not help). No state left behind by the run cancelled on 2026-12-17 was found. The two skipped folders are the ones the laptop backup writes to; on 2026-12-17 it created and then deleted a directory with ~356,000 objects in `lap-debd-daily-lap` (rsync, then archived to `.gz`). That is a suspicion, not proven.
-- **If it happens again:** this check raises an alarm the next morning. Same fix: remove the folder from the backup set and add it again.
-- **Open:** new files in `DashCam` subfolders (`File-Count-*/2026-12-18.txt`) were not picked up by the manual runs on 2026-12-18 either. Check 3 will show whether the nightly run takes them.
+- **If it happens again:** this check raises an alarm the next morning. Same fix: remove the folder from the backup set (`idrive -e`), save, add it again, save, and run `idrive -b`. Only the missing files are uploaded; files already in IDrive are not sent again (seen for `NetBackup`: 6 files uploaded out of ~218 GB).
+- **DashCam:** new files in `DashCam` subfolders (`File-Count-*/2026-12-18.txt`, created 10:00) were not picked up by the manual runs during the day. In the evening `/mnt/nas/DashCam/` was removed from and added to the backup set the same way, and the next run uploaded them. After that IDrive considered 429,789 files – the expected count once the three test files from the day were deleted.
+- **Check verified:** run by hand on the evening of 2026-12-18 against the scheduled run at 00:01, `Idrive_Check.sh` gave `ALARM`: 150 files fewer than `find`, with `NetBackup` at 164 (`find`) against 15 (IDrive trace).
 
 ---
 
